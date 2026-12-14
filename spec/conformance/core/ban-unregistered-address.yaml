@@ -1,0 +1,175 @@
+kind: vector
+spec: adf/0.1
+id: core-ban-unregistered-address
+title: A brute-force source at an address that belongs to no asset is banned at once
+uses: core
+note: >
+  A rule sees repeated login failures from 203.0.113.40, and the gate has the rule run again and
+  it holds, so the strength is mechanical. The map was read and no asset carries the address, so
+  the target is one address of criticality 0. The block restores exactly, its undo is automatic,
+  it disrupts an outside party, its reach is one and its lease is ten minutes: the low band. The
+  default for mechanical strength in the low band is A3. The ban runs and carries the action
+  type's lease.
+
+catalog:
+- kind: action_type
+  spec: adf/0.1
+  id: block_ip
+  verb: deny
+  target: ip_address
+  arguments: {where: asset}
+  function: isolate
+  technique: Inbound Traffic Filtering
+  preconditions: []
+  effect: The service drops connections from the address.
+  changes_state: true
+  reversibility:
+    restore: exact
+    persistence: until_undone
+    undo: unblock_ip
+    undo_effort: automatic
+    undo_window: none
+    tested_on: [ip_address, outside_address]
+  preparation: []
+  disruption: outside
+  destroys_value: false
+  no_value_for: []
+  loss_while_in_force: The address cannot reach the service.
+  residue: [warning]
+  reach: dependents
+  reach_count: null
+  verification: resource.blocked
+  unverifiable: null
+  lease: 10m
+  rate_limit: 30
+  fallback: null
+  on_adf_failure: hold
+  replaces: null
+  signatures: []
+
+finding_classes:
+- kind: finding_class
+  spec: adf/0.1
+  id: auth.bruteforce
+  subject: [ip_address]
+  producers:
+  - {id: 'rule:failed-logins-threshold', deterministic: true}
+  replaces: null
+  signatures: []
+
+defaults:
+  kind: defaults
+  spec: adf/0.1
+  signatures_needed: 1
+  decision_valid_for: 5m
+  bands: {short_lease: 15m, small_reach: 1, wide_reach: 25}
+  matrix:
+    low: {mechanical: A3, corroborated: A2, single: A2}
+    moderate: {mechanical: A2, corroborated: A2, single: A1}
+    high: {mechanical: A1, corroborated: A1, single: A0}
+  approval:
+    low:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    moderate:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    high:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 1h
+  record_copy: null
+  locks: []
+  protected: []
+  replaces: null
+  signatures: []
+
+grants: []
+
+estate:
+- kind: asset
+  spec: adf/0.1
+  id: service:ssh-gateway
+  type: service
+  owner: person:owner
+  criticality: 1
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts: []
+- kind: asset
+  spec: adf/0.1
+  id: source:ssh-auth-log
+  type: source
+  owner: person:owner
+  criticality: 1
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts: []
+
+findings:
+- kind: finding
+  spec: adf/0.1
+  id: f-3001
+  class: auth.bruteforce
+  subject: ip_address:203.0.113.40
+  assets: ['service:ssh-gateway']
+  property: null
+  produced_by: rule:failed-logins-threshold
+  sources: ['source:ssh-auth-log']
+  observed: '2026-12-12T14:31:07Z'
+  evidence_ref: sha256:662d33303031662d33303031662d33303031662d33303031662d33303031662d
+
+state:
+  pause: false
+  rate_limit_counts: {block_ip: 0}
+  rechecks: {f-3001: holds}
+  now: '2026-12-12T14:31:09Z'
+
+request:
+  kind: action_request
+  spec: adf/0.1
+  action_type: block_ip
+  target: ip_address:203.0.113.40
+  arguments: {where: 'service:ssh-gateway'}
+  findings: [f-3001]
+  requested_by: agent:responder-1
+  requested: '2026-12-12T14:31:09Z'
+
+expected:
+  computed:
+    target: null
+    strength: mechanical
+    reach: {count: 1, highest_criticality: 0}
+    reversibility:
+      restore: exact
+      persistence: until_undone
+      undo_effort: automatic
+      undo_window: none
+      residue: [warning]
+    disruption: outside
+    destroys_value: false
+    band: low
+  raised_by:
+  - {default: low.mechanical, level: A3}
+  lowered_by: []
+  errors: []
+  outcome: allow
+  autonomy: A3
+  refusal: null
+  lease: 10m
+  approval: null
+  valid_until: '2026-12-12T14:36:09Z'

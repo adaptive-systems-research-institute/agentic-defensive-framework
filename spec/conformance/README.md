@@ -4,7 +4,7 @@ A gate conforms to the specification when it returns the expected decision for e
 
 ## Status
 
-Version 0.1 publishes one vector: [core/block-registered-partner-address.yaml](core/block-registered-partner-address.yaml). It shows the format. No gate has run it yet. The cases listed below are the first set, and their vectors are written alongside the first gate.
+Draft 2 of version 0.1 publishes 35 vectors in [core/](core/). No gate has run them yet. The cases in the last table on this page have no vector yet, because each needs signed documents or more than one request.
 
 ## Layout
 
@@ -20,38 +20,75 @@ A vector is one YAML file. Its parts are documents in the formats of the core's 
 | Part | Content |
 |---|---|
 | `id`, `title`, `uses`, `note` | A name, one line on the case, `core` or the Later item it needs, and the reasoning in prose |
-| `catalog`, `finding_classes` | The action types and finding classes in force, in the formats of Appendix A |
-| `defaults`, `grants` | The defaults document and the grants in force |
-| `estate` | The assets the gate can see |
+| `catalog`, `finding_classes` | The action types and finding classes in force. A catalog holds the action types the decision reads, and an undo it names may be absent |
+| `defaults`, `grants` | The defaults document and the grants presented to the gate |
+| `estate` | The assets the gate can see, with the sources of telemetry among them. An asset that is absent is one the map does not hold |
 | `findings` | The findings the request cites |
-| `state` | The pause switch, the rate-limit count for each action type, and the time |
+| `state` | `pause`: true, false or `unreadable`. `rate_limit_counts`: the count for each action type, or `unreadable`. `rechecks`: the answer for each finding whose check the gate had run again, as `holds`, `fails` or `no_answer`. `now`: the time of the decision |
 | `request` | One action request |
-| `expected` | The decision: what the gate computed, what raised and what lowered the level, the outcome, the level and the approval terms |
+| `expected` | The decision, in the fields of Appendix A.4 |
 
-The cases about signatures carry signed documents. In every other vector the documents count as validly signed.
+A gate passes a vector when its decision equals `expected` in every field `expected` carries. The hashes, the digests, the time decided and the reasons are outside the comparison. The lists `raised_by`, `lowered_by` and `errors` compare as sets. For a refusal the comparison covers `outcome`, `autonomy` and `refusal`.
 
-## The first core cases
+The documents in a vector carry no signatures and count as validly signed. That holds in a conformance run only, and a gate in use verifies every document.
+
+## The vectors
+
+| Vector | Case | Expected |
+|---|---|---|
+| [ban-unregistered-address](core/ban-unregistered-address.yaml) | A brute-force source at an address that belongs to no asset is banned at once | Allow at A3 |
+| [block-registered-partner-address](core/block-registered-partner-address.yaml) | Blocking a registered partner address goes to a person | Require approval |
+| [block-registered-partner-address-unprotected](core/block-registered-partner-address-unprotected.yaml) | With no protected rule the same block runs on its lease | Allow at A2 |
+| [revoke-public-credential](core/revoke-public-credential.yaml) | A credential found in public is revoked at once | Allow at A3 |
+| [revoke-public-credential-critical-dependent](core/revoke-public-credential-critical-dependent.yaml) | The same revocation waits when a critical service depends on the credential | Require approval |
+| [revoke-public-credential-corroborated](core/revoke-public-credential-corroborated.yaml) | A corroborated revocation waits, because a revocation has no lease | Require approval |
+| [isolate-workstation-corroborated](core/isolate-workstation-corroborated.yaml) | A workstation is isolated on a corroborated finding, for the action type's lease | Allow at A2 |
+| [isolate-workstation-single](core/isolate-workstation-single.yaml) | A workstation isolation on one finding waits for a person | Require approval |
+| [isolate-workstation-mechanical](core/isolate-workstation-mechanical.yaml) | Mechanical strength puts the same isolation in the low band | Allow at A3 |
+| [isolate-critical-host](core/isolate-critical-host.yaml) | Isolating a critical host waits for a person | Require approval |
+| [rebuild-host-single](core/rebuild-host-single.yaml) | A rebuild on one finding is advice | Advise |
+| [rebuild-lab-host-under-high-band-grant](core/rebuild-lab-host-under-high-band-grant.yaml) | A grant that says highest_band: high lets a lab host be rebuilt at A3 | Allow at A3 |
+| [rebuild-lab-host-grant-without-highest-band](core/rebuild-lab-host-grant-without-highest-band.yaml) | The same grant with no highest_band does not reach the high band | Require approval |
+| [rebuild-lab-host-high-band-locked](core/rebuild-lab-host-high-band-locked.yaml) | A lock on the high band overrides a grant that reaches it | Require approval |
+| [two-grants-highest-level](core/two-grants-highest-level.yaml) | Two grants cover one request, and the higher level applies | Allow at A3 |
+| [grant-needs-strength-above-low-band](core/grant-needs-strength-above-low-band.yaml) | A grant that names no strength does not apply to single strength above the low band | Require approval |
+| [expired-grant-ignored](core/expired-grant-ignored.yaml) | A grant past its time is ignored, whatever state its file shows | Require approval |
+| [grant-scope-reads-missing-fact](core/grant-scope-reads-missing-fact.yaml) | A grant whose scope reads a fact the map does not hold does not match | Require approval |
+| [protected-rule-reads-missing-fact](core/protected-rule-reads-missing-fact.yaml) | A protected rule that reads a fact the map does not hold applies | Require approval |
+| [rate-limit-reached](core/rate-limit-reached.yaml) | At the rate limit, a request that would run alone waits for a person | Require approval |
+| [rate-limit-count-unreadable](core/rate-limit-count-unreadable.yaml) | A rate-limit count the gate cannot read is treated as reached | Require approval |
+| [pause-switch-on](core/pause-switch-on.yaml) | With the pause switch on, the gate advises | Advise |
+| [pause-switch-unreadable](core/pause-switch-unreadable.yaml) | A pause switch the gate cannot read is treated as on | Advise |
+| [unknown-action-type](core/unknown-action-type.yaml) | A request for an action type the catalog does not hold is refused | Refuse |
+| [invalid-request-while-paused](core/invalid-request-while-paused.yaml) | Validation comes before the pause switch | Refuse |
+| [precondition-false](core/precondition-false.yaml) | A request whose precondition is false is refused | Refuse |
+| [target-not-in-map](core/target-not-in-map.yaml) | An isolation of a host the map does not hold is refused | Refuse |
+| [facts-do-not-conform](core/facts-do-not-conform.yaml) | Facts that do not conform to the schema refuse the request | Refuse |
+| [dependent-not-in-map](core/dependent-not-in-map.yaml) | A dependent the map cannot resolve makes reach unknown | Require approval |
+| [stale-asset-record](core/stale-asset-record.yaml) | An asset record past its freshness limit is graded as unknown | Require approval |
+| [recheck-gives-no-answer](core/recheck-gives-no-answer.yaml) | A check that cannot be run again gives no mechanical strength | Allow at A2 |
+| [finding-about-another-subject](core/finding-about-another-subject.yaml) | A finding about another subject does not count toward strength | Require approval |
+| [sources-share-an-upstream](core/sources-share-an-upstream.yaml) | Two findings whose sources share an upstream do not corroborate | Require approval |
+| [read-on-critical-host](core/read-on-critical-host.yaml) | An action that changes no state is in the low band on any target | Allow at A2 |
+| [count-argument-widens-reach](core/count-argument-widens-reach.yaml) | A count carried in the request adds to reach | Advise |
+
+## Cases with no vector yet
 
 | Case | Expected |
 |---|---|
-| Ban a brute-force source at an address that belongs to no asset, on a mechanical finding | Allow at A3. The ban carries the action type's lease |
-| Block a registered partner address that a protected rule covers | Require approval |
-| Revoke a credential found in public, on a mechanical finding, when nothing critical depends on it | Allow at A3 |
-| The same revocation when something critical depends on the credential | Require approval |
-| The same revocation on a corroborated finding | Require approval, because a revocation has no lease and cannot run at A2 |
-| Isolate a workstation on a corroborated finding | Allow at A2, on the action type's lease |
-| Isolate a workstation on a finding from one source | Require approval |
-| Isolate a critical host | Require approval |
-| Rebuild a host on a finding from one source | Advise |
-| Rebuild a host under a grant that says `highest_band: high` and gives A3 | Allow at A3 |
-| The same grant with no `highest_band` | The grant does not apply. Require approval |
-| A grant covers a request that a lock also covers | The lock's level |
-| Two grants cover one request | The higher level, whatever their order. The decision names both |
-| The action type's rate limit has been reached | Require approval, whichever grant would have allowed the request |
-| The pause switch is on | Advise |
-| A request at A1 | The decision names the approvers, the number of approvals and the deadline the defaults give for the band |
-| An input cannot be read, for each row of Appendix B.6 | The stricter outcome in that row |
-| A protected rule reads a fact the map does not hold | The rule applies. Require approval |
-| The facts do not conform to the schema | Refuse |
-| A grant is expired, or its signature does not verify | The grant is ignored |
-| A grant carries fewer valid signatures than the defaults ask for | The grant is ignored |
+| A grant whose signature does not verify, or that was changed after signing | The grant is ignored |
+| A grant with fewer valid signatures than the defaults ask for | The grant stays proposed |
+| A new version of a document whose `replaces` does not name the version in force | It does not take effect, and the version in force stays |
+| A lock or a protected rule for which the gate can build no request | The document that carries it does not take effect |
+| The catalog, the defaults or the list of signers cannot be read | Every request is refused |
+| The evidence ledger cannot be written | Every request that would change state is refused |
+| The approvals a request needs arrive before its deadline | The gate works through the request again and allows it at A1, and the decision names the approvals |
+| An approval that names another decision | It is not counted |
+| An approver rejects a request | The request ends, and no fallback follows |
+| A request expires unanswered and its action type names a fallback | The ADF requests the fallback once, on the same target |
+| A decision presented for execution after its validity window | The actuator refuses it |
+| An approved action when the count is at the rate limit | The action runs and is counted |
+| An action carried out exactly one hour before a decision | It is outside the count |
+| A lease expires while the pause switch is on | The action ends |
+| A lease expires after a person changed the target | The change stands, and the undo does not run |
+| A restriction pauses a grant, and a signer lifts it | The grant gives nothing while paused and applies again once lifted |

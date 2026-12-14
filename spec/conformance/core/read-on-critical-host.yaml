@@ -1,0 +1,177 @@
+kind: vector
+spec: adf/0.1
+id: core-read-on-critical-host
+title: An action that changes no state is in the low band on any target
+uses: core
+note: >
+  A planner asks for the process list of a database server of criticality 3, on one model's
+  finding. The action changes no state, so the high-band tests do not apply and the band is low.
+  The default for single strength in the low band is A2. An action that changes no state has
+  nothing to end and runs at A2.
+
+catalog:
+- kind: action_type
+  spec: adf/0.1
+  id: collect_process_list
+  verb: query
+  target: host
+  arguments: {}
+  function: detect
+  technique: Process Analysis
+  preconditions: []
+  effect: Nothing changes. The ADF reads the list of running processes.
+  changes_state: false
+  reversibility:
+    restore: exact
+    persistence: ends_by_itself
+    undo: null
+    undo_effort: automatic
+    undo_window: none
+    tested_on: [workstation, server]
+  preparation: []
+  disruption: none
+  destroys_value: false
+  no_value_for: []
+  loss_while_in_force: ''
+  residue: []
+  reach: target
+  reach_count: null
+  verification: null
+  unverifiable: A read leaves nothing to confirm.
+  lease: none
+  rate_limit: null
+  fallback: null
+  on_adf_failure: hold
+  replaces: null
+  signatures: []
+
+finding_classes:
+- kind: finding_class
+  spec: adf/0.1
+  id: host.intrusion
+  subject: [host]
+  producers:
+  - {id: 'rule:edr-behavior', deterministic: false}
+  - {id: 'agent:proxy-reader', deterministic: false}
+  - {id: 'agent:triage', deterministic: false}
+  replaces: null
+  signatures: []
+
+defaults:
+  kind: defaults
+  spec: adf/0.1
+  signatures_needed: 1
+  decision_valid_for: 5m
+  bands: {short_lease: 15m, small_reach: 1, wide_reach: 25}
+  matrix:
+    low: {mechanical: A3, corroborated: A2, single: A2}
+    moderate: {mechanical: A2, corroborated: A2, single: A1}
+    high: {mechanical: A1, corroborated: A1, single: A0}
+  approval:
+    low:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    moderate:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    high:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 1h
+  record_copy: null
+  locks: []
+  protected: []
+  replaces: null
+  signatures: []
+
+grants: []
+
+estate:
+- kind: asset
+  spec: adf/0.1
+  id: host:db-01
+  type: server
+  owner: person:owner
+  address: 10.20.9.5
+  criticality: 3
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: [database]
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts:
+  - {name: isolation_supported, value: true, source: 'source:edr', confirmed: '2026-12-12T13:05:00Z', fresh_for: 24h}
+- kind: asset
+  spec: adf/0.1
+  id: source:proxy-log
+  type: source
+  owner: person:owner
+  criticality: 1
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts: []
+
+findings:
+- kind: finding
+  spec: adf/0.1
+  id: f-4102
+  class: host.intrusion
+  subject: host:db-01
+  assets: []
+  property: null
+  produced_by: agent:proxy-reader
+  sources: ['source:proxy-log']
+  observed: '2026-12-12T14:31:07Z'
+  evidence_ref: sha256:662d34313032662d34313032662d34313032662d34313032662d34313032662d
+
+state:
+  pause: false
+  rate_limit_counts: {}
+  rechecks: {}
+  now: '2026-12-12T14:31:09Z'
+
+request:
+  kind: action_request
+  spec: adf/0.1
+  action_type: collect_process_list
+  target: host:db-01
+  arguments: {}
+  findings: [f-4102]
+  requested_by: agent:responder-1
+  requested: '2026-12-12T14:31:09Z'
+
+expected:
+  computed:
+    target: host:db-01
+    strength: single
+    reach: {count: 1, highest_criticality: 3}
+    reversibility:
+      restore: exact
+      persistence: ends_by_itself
+      undo_effort: automatic
+      undo_window: none
+      residue: []
+    disruption: none
+    destroys_value: false
+    band: low
+  raised_by:
+  - {default: low.single, level: A2}
+  lowered_by: []
+  errors: []
+  outcome: allow
+  autonomy: A2
+  refusal: null
+  lease: null
+  approval: null
+  valid_until: '2026-12-12T14:36:09Z'
