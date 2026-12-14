@@ -94,7 +94,7 @@ The gate copies the origin into its decision. The evidence record of the decisio
 
 ## L5. Confidence floor
 
-A finding MAY carry `confidence`, a whole number from 0 to 100 that its producer reports. A grant MAY carry `minimum_confidence`, and it then applies only when every finding that counts toward the request's strength (section 6) is at or above that value. A finding with no confidence does not meet a floor, and neither does a request with no finding that counts. The floor narrows a grant. The strength the gate computes still has to meet the grant's requirement, because a reported number is the producer's own estimate.
+A finding MAY carry `confidence`, a whole number from 0 to 100 that its producer reports. A grant MAY carry `minimum_confidence`, and it then applies only when every finding that counts (section 6) is at or above that value. A finding with no confidence does not meet a floor, and neither does a request with no finding that counts. The floor narrows a grant. The strength the gate computes still has to meet the grant's requirement, because a reported number is the producer's own estimate.
 
 ## L6. Intruder position
 
@@ -102,7 +102,7 @@ A finding class MAY declare where it places the intruder: `outside`, `foothold` 
 
 Position prices visibility. When the intruder is outside, an action it can observe costs the defender nothing. When the intruder holds a foothold or is established, a visible action that removes only part of its access has a cost, because the intruder can change methods and the defender can lose sight of it. A joint advisory from six national agencies lists that among common response mistakes. The core leaves position out of the decision, because the attack frameworks observed so far give up stealth for speed. This item leaves the regret band as the core computes it. Position reaches a decision through the two fields below and in no other way.
 
-A request's position is the deepest one that any finding counting toward its strength (section 6) places the intruder at, in the order outside, foothold, established. When such a finding's class declares no position, or no finding counts, the position is unknown.
+A request's position is the deepest one that any finding that counts (section 6) places the intruder at, in the order outside, foothold, established. When such a finding's class declares no position, or no finding counts, the position is unknown.
 
 A grant MAY carry `positions`, and it then applies only when the request's position is listed. A lock MAY carry `positions`, and it then applies when the request's position is listed and at least one finding that gives that position is not marked scoped. With the position unknown, the grant does not apply and the lock applies. An organization that wants observable actions held for a person while an intruder's access is unmapped writes that lock for its observable action types.
 
@@ -191,7 +191,7 @@ An ADF MAY place decoy assets, credentials that report their own use, and text w
 
 ## L12. Finding classes
 
-A grant MAY carry `finding_classes`, a list of finding classes from the catalog (section 6). The grant then applies only to a request in which every finding cited belongs to a listed class. A request that cites no finding, or a finding the gate cannot resolve, does not meet the field. A rule that answers one detection becomes a grant this way. kodeblue's containment rules are of that kind: each names the detection that starts it.
+A grant MAY carry `finding_classes`, a list of finding classes from the catalog (section 6). The grant then applies only to a request in which every finding cited belongs to a listed class. A request that cites no finding, or a finding the gate cannot read, does not meet the field. A rule that answers one detection becomes a grant this way. kodeblue's containment rules are of that kind: each names the detection that starts it.
 
 ```yaml
 kind: grant
