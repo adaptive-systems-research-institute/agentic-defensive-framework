@@ -29,6 +29,7 @@ So the specification records reversibility as a profile with several parts, and 
 | Part of the profile | Question |
 |---|---|
 | Restore | Can the earlier state be brought back: exactly, partly, or never? |
+| Persistence | Does the effect last until something undoes it, or end by itself? |
 | Undo effort | Does undo take an API call, a manual procedure, or coordination with another team or an outside party? |
 | Undo window | Until when is undo possible? Snapshots age out and soft-deleted items are purged |
 | Loss while in force | What stops working until the action is undone? |
@@ -42,7 +43,7 @@ Tooling changes the profile too. Shirudo, the open-source Linux runtime OpenAI a
 
 | Input | Question | Where it comes from |
 |---|---|---|
-| Finding strength | How likely is the finding wrong? Checked mechanically, corroborated by independent sources, or resting on one source | The finding |
+| Strength | How likely are the findings wrong? Checked mechanically, corroborated by independent sources, or resting on one source | The findings a request cites, graded by the gate |
 | Reach | How many assets and people does the action touch, counting dependents? | The estate map |
 | Criticality | How much does the organization depend on what it touches? | The estate map |
 | Value destroyed | Is the thing being removed worth anything? A leaked key and a known-malicious file are worth nothing | The action type and the finding |
@@ -72,11 +73,13 @@ People weigh regret when they write grants, in advance. The gate applies their a
 
 | Regret band | What puts an action here | Examples |
 |---|---|---|
-| Low | Nothing changes; or the change restores exactly within seconds, touches few non-critical things and expires soon; or nothing of value is destroyed and the finding was checked mechanically | Ban a brute-force source for ten minutes. Lock an account after repeated failures. Revoke a credential found in public. Quarantine a file that matches a known-malicious hash and is absent from the allow list |
+| Low | Nothing changes; or the change restores exactly within seconds, touches one non-critical thing and expires soon; or nothing of value is destroyed and the finding was checked mechanically | Ban a brute-force source for ten minutes. Lock an account after repeated failures. Revoke a credential found in public. Quarantine a file that matches a known-malicious hash and is absent from the allow list |
 | Moderate | Something is lost while the action is in force, or restore is partial, or reach is wider | Isolate a workstation. Revoke a user's sessions. Kill a process on a non-critical host. Disable an account after an impossible sign-in |
 | High | Nothing can be restored and something of value is at stake; or reach includes critical services; or undo needs coordination with another team or an outside party | Rebuild a host. Reset the Kerberos KRBTGT password. Isolate a production database. Delete data. Push a detection rule to every system at once. Notify a regulator or a customer |
 
-The specification gives the exact rule and its three thresholds in section 7.4: a short lease is 15 minutes or less, small reach is one target, and wide reach is more than 25.
+The examples in the moderate row assume a finding that is corroborated or rests on one source. When a deterministic check produced the finding and nothing critical is within reach, the third low-band test applies to any action that destroys nothing of value, so isolating a workstation on such a finding is a low-band action.
+
+The specification gives the exact rule and its three thresholds in section 7.4: a short lease is 15 minutes or less, small reach is a count of one, and wide reach is a count above 25.
 
 Starter defaults, which an organization raises with a signed grant and lowers with a lock:
 
@@ -86,7 +89,7 @@ Starter defaults, which an organization raises with a signed grant and lowers wi
 | Moderate | Act on a lease | Act on a lease | Prepare for approval |
 | High | Prepare for approval, or act under a grant that names the action and the scope | Prepare for approval | Recommend |
 
-No band is closed to automation, and the specification ships with none locked. A high-regret action can be granted to agents when the owners decide that waiting costs more. The grant has to say that it reaches the high band, and the signed change that activates it records what is lost and why that is acceptable. The burden rises with the band.
+No band is closed to automation, and the specification ships with none locked. A high-regret action can be granted to agents when the owners decide that waiting costs more. The grant has to say that it reaches the high band, and the signer states, when activating it, what is lost and why that is acceptable. The burden rises with the band.
 
 ## The cautious position, and how the model holds it
 

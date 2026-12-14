@@ -72,7 +72,7 @@ A collective that coordinates through the environment coordinates on the defende
 4. **Eviction expects re-formation.** Removing a channel or a foothold is followed by a check for its return, and the rate limits leave room for a second round.
 5. **The organization's own agents are in scope.** The estate map lists them, and the properties cover their identities, privileges and network access. Runtimes that confine agent workloads on a host are one control: Shirudo's documentation lists sandboxes for LLM agents among its uses.
 6. **The ADF's own agents do not coordinate through a store an intruder can write.**
-7. **Response includes the other party.** When the source is someone else's agents, contacting their operator is part of containment. A notice sent outside the organization is a high-regret action and a person sends it.
+7. **Response includes the other party.** When the source is someone else's agents, contacting their operator is part of containment. A notice sent outside the organization is a high-regret action, and under the shipped defaults it waits for a person.
 8. **The range runs a collective scenario.** Several independent agents get one shared credential to a writable store, with the range's isolation rules in force, to observe whether coordination appears and whether a defense detects it.
 
 ## Entry points, tempo and limits

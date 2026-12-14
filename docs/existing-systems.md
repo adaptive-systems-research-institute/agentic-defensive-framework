@@ -122,14 +122,16 @@ The bands are computed for each request from reach, criticality, the reversibili
 
 ## Three translations
 
+Each example shows only the fields that carry the rule. A complete document has every field of the specification's Appendix A.
+
 A kodeblue containment rule becomes a grant that names the finding class of the detection it answers (Later, L12). Its duration and its cap go on the action type:
 
 ```yaml
 kind: grant
 id: cr-block-ssh-bruteforce
 state: active
-signatures: [cr-block-ssh-bruteforce.sig]   # kodeblue binds a person's approval to a hash of the rule
-expires: 2027-03-08                   # kodeblue: days, 1 to 90
+signers: [person:owner]               # kodeblue binds a person's approval to a hash of the rule
+expires: 2027-03-08T00:00:00Z         # kodeblue: days, 1 to 90
 scope: resource.address.isInRange(ip("0.0.0.0/0"))   # kodeblue: scope.cidr
 action_types: [block_ip]
 level: A3
@@ -155,7 +157,7 @@ rate_limit: 3                         # max_per_hour
 ```yaml
 kind: defaults
 approval:
-  moderate: {approvers: [analyst], needed: 1, deadline: 60m}   # approval_expiry_minutes
+  moderate: {approvers: [person:analyst-1], needed: 1, deadline: 60m}   # approval_expiry_minutes
 ```
 
 An AiSOC contract becomes an action type, and its floor becomes a lock:
@@ -167,7 +169,7 @@ reversibility:
   restore: exact                      # reversal: platform
   persistence: until_undone
   undo: unisolate_host                # reverse_capability
-verification: A probe confirms the host's containment state.   # has_verification_probe
+verification: resource.isolated       # has_verification_probe
 lock: A1                              # approval: analyst, a floor no tenant setting lowers
 ```
 
