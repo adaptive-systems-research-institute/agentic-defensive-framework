@@ -17,7 +17,7 @@ One person can own an ADF. Every requirement in the core can be met by one perso
 
 ## Status
 
-Version 0.1.0-draft. This is a design draft, and no implementation exists yet. The formats and rules will change as the first implementation is built, and version 0.2 will record what building it changed. One conformance vector is published, and no schema.
+Version 0.1.0-draft.2. This is a design draft, and no implementation exists yet. The formats and rules will change as the first implementation is built, and version 0.2 will record what building it changed. 35 conformance vectors are published, and no gate has run them yet. No schema is published.
 
 ## Reading order
 
@@ -31,7 +31,7 @@ Version 0.1.0-draft. This is a design draft, and no implementation exists yet. T
 | 6 | [docs/existing-systems.md](docs/existing-systems.md) | Five open-source defensive agent systems read from source and mapped onto the specification |
 | 7 | [docs/references.md](docs/references.md) | Every source the documents rely on, the claims taken from each, and how each was checked |
 
-[spec/conformance](spec/conformance/) holds the conformance vectors and lists the first cases. [spec/schemas](spec/schemas/) is the place for a schema of each document kind.
+[spec/conformance](spec/conformance/) holds the conformance vectors and lists the cases that have none yet. [spec/schemas](spec/schemas/) is the place for a schema of each document kind.
 
 [VERSION](VERSION) holds the version, and [CHANGELOG.md](CHANGELOG.md) records what each version changed.
 
