@@ -1,0 +1,104 @@
+kind: hash_answers
+spec: adf/0.1
+note: >
+  Known answers for the canonical form and the hashes of the core's Appendix B.4. Each answer gives
+  an input, the canonical form as one string, and the SHA-256 of that string's UTF-8 bytes. A
+  signature shown as "..." is an abbreviation, and it is outside every canonical form here.
+
+answers:
+- name: grant
+  of: document
+  rule: The fields state and signatures are left out of the canonical form.
+  input:
+    kind: grant
+    spec: adf/0.1
+    id: isolate-workstations
+    state: active
+    signers:
+    - person:owner
+    signatures:
+    - signer: person:owner
+      signature: '-----BEGIN SSH SIGNATURE----- ...'
+    expires: '2027-06-30T00:00:00Z'
+    scope: resource.type == "workstation" && resource.criticality <= 1
+    action_types:
+    - isolate_host
+    - revoke_sessions
+    level: A2
+    minimum_strength: single
+    highest_band: moderate
+  canonical: '{"action_types":["isolate_host","revoke_sessions"],"expires":"2027-06-30T00:00:00Z","highest_band":"moderate","id":"isolate-workstations","kind":"grant","level":"A2","minimum_strength":"single","scope":"resource.type == \"workstation\" && resource.criticality <= 1","signers":["person:owner"],"spec":"adf/0.1"}'
+  hash: sha256:67f86edea6f12bf254293f84bd4d28fc08efa9db86205dc9f10768b4d58f1c73
+- name: property
+  of: document
+  rule: A null stays null. A quotation mark is escaped, and a character outside ASCII is written as itself in UTF-8.
+  input:
+    kind: property
+    spec: adf/0.1
+    id: finance-backups-encrypted
+    statement: Every store tagged "finance" encrypts its backups, including the copy in São Paulo.
+    scope: resource.type == "store" && resource.tags.contains("finance")
+    check: resource.backups_encrypted
+    owner: person:owner
+    verify_every: 1h
+    severity: high
+    finding_class: property.violated
+    replaces: null
+    signatures:
+    - signer: person:owner
+      signature: '-----BEGIN SSH SIGNATURE----- ...'
+  canonical: '{"check":"resource.backups_encrypted","finding_class":"property.violated","id":"finance-backups-encrypted","kind":"property","owner":"person:owner","replaces":null,"scope":"resource.type == \"store\" && resource.tags.contains(\"finance\")","severity":"high","spec":"adf/0.1","statement":"Every store tagged \"finance\" encrypts its backups, including the copy in São Paulo.","verify_every":"1h"}'
+  hash: sha256:404200c2f9ac3cbfa5ce0eee48c2ef91487e6964ea1d401e393f444ea95b549b
+- name: restriction
+  of: document
+  rule: A document with none of the three fields is hashed whole.
+  input:
+    kind: restriction
+    spec: adf/0.1
+    id: r-0031
+    restricts:
+      grant: isolate-workstations
+      effect: pause
+    set_by: component:verifier
+    set: '2026-12-12T15:02:11Z'
+  canonical: '{"id":"r-0031","kind":"restriction","restricts":{"effect":"pause","grant":"isolate-workstations"},"set":"2026-12-12T15:02:11Z","set_by":"component:verifier","spec":"adf/0.1"}'
+  hash: sha256:a4f162031e3588b78823547661204a8fdaf636748f43003fc431332dc5b20b63
+- name: request
+  of: request_hash
+  rule: The request hash covers action_type, target, arguments and findings, and nothing else.
+  input:
+    kind: action_request
+    spec: adf/0.1
+    action_type: block_ip
+    target: ip_address:203.0.113.40
+    arguments:
+      where: service:ssh-gateway
+    findings:
+    - f-2291
+    requested_by: agent:responder-1
+    requested: '2026-12-12T14:31:09Z'
+  canonical: '{"action_type":"block_ip","arguments":{"where":"service:ssh-gateway"},"findings":["f-2291"],"target":"ip_address:203.0.113.40"}'
+  hash: sha256:997ed56e094dbd438e3c456a1f1641a7e70c1000002c75ac08dda4ce4ef83db7
+- name: approval
+  of: document
+  rule: The field signature is left out. An approver signs these bytes.
+  input:
+    kind: approval
+    spec: adf/0.1
+    decision: sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b
+    request_hash: sha256:997ed56e094dbd438e3c456a1f1641a7e70c1000002c75ac08dda4ce4ef83db7
+    approver: person:owner
+    answer: approve
+    decided: '2026-12-12T14:36:40Z'
+    signature: '-----BEGIN SSH SIGNATURE----- ...'
+  canonical: '{"answer":"approve","approver":"person:owner","decided":"2026-12-12T14:36:40Z","decision":"sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b","kind":"approval","request_hash":"sha256:997ed56e094dbd438e3c456a1f1641a7e70c1000002c75ac08dda4ce4ef83db7","spec":"adf/0.1"}'
+  hash: sha256:6ea7a8d1c2895af0b6f8c968c6ffec0169b0e06a4d2a4f265271fa9e689abc75
+- name: policy-digest
+  of: policy_digest
+  rule: The hashes of the documents and restrictions in force, sorted as strings, as a JSON list.
+  input:
+  - sha256:67f86edea6f12bf254293f84bd4d28fc08efa9db86205dc9f10768b4d58f1c73
+  - sha256:404200c2f9ac3cbfa5ce0eee48c2ef91487e6964ea1d401e393f444ea95b549b
+  - sha256:a4f162031e3588b78823547661204a8fdaf636748f43003fc431332dc5b20b63
+  canonical: '["sha256:404200c2f9ac3cbfa5ce0eee48c2ef91487e6964ea1d401e393f444ea95b549b","sha256:67f86edea6f12bf254293f84bd4d28fc08efa9db86205dc9f10768b4d58f1c73","sha256:a4f162031e3588b78823547661204a8fdaf636748f43003fc431332dc5b20b63"]'
+  hash: sha256:bb8a0a93f25fde3fe1c1de177429e1f988e5af349ab27f119e42555e26b2c8c3

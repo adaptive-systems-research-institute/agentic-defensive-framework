@@ -4,7 +4,7 @@ A gate conforms to the specification when it returns the expected decision for e
 
 ## Status
 
-Draft 2 of version 0.1 publishes 35 vectors in [core/](core/). No gate has run them yet. The cases in the last table on this page have no vector yet, because each needs signed documents or more than one request.
+Draft 2 of version 0.1 publishes 35 vectors in [core/](core/) and six known-answer hashes in [hashes.yaml](hashes.yaml). No gate has run them yet. The cases in the last table on this page have no vector yet, because each needs signed documents or more than one request.
 
 ## Layout
 
@@ -12,6 +12,7 @@ Draft 2 of version 0.1 publishes 35 vectors in [core/](core/). No gate has run t
 |---|---|
 | `core/` | Vectors that use the core alone. A gate passes them with every Later item absent |
 | `later/` | One folder for each Later item, created with the item's first vector. Supporting an item changes the decision of no core vector |
+| `hashes.yaml` | Known answers for the canonical form, a document's hash, the request hash and the policy digest |
 
 ## Format
 
@@ -21,7 +22,7 @@ A vector is one YAML file. Its parts are documents in the formats of the core's 
 |---|---|
 | `id`, `title`, `uses`, `note` | A name, one line on the case, `core` or the Later item it needs, and the reasoning in prose |
 | `catalog`, `finding_classes` | The action types and finding classes in force. A catalog holds the action types the decision reads, and an undo it names may be absent |
-| `defaults`, `grants` | The defaults document and the grants presented to the gate |
+| `defaults`, `grants` | The defaults document and the grants presented to the gate. A grant's `state` is the state the gate last recorded for it, and the time still decides expiry |
 | `estate` | The assets the gate can see, with the sources of telemetry among them. An asset that is absent is one the map does not hold |
 | `findings` | The findings the request cites |
 | `state` | `pause`: true, false or `unreadable`. `rate_limit_counts`: the count for each action type, or `unreadable`. `rechecks`: the answer for each finding whose check the gate had run again, as `holds`, `fails` or `no_answer`. `now`: the time of the decision |
@@ -31,6 +32,10 @@ A vector is one YAML file. Its parts are documents in the formats of the core's 
 A gate passes a vector when its decision equals `expected` in every field `expected` carries. The hashes, the digests, the time decided and the reasons are outside the comparison. The lists `raised_by`, `lowered_by` and `errors` compare as sets. For a refusal the comparison covers `outcome`, `autonomy` and `refusal`.
 
 The documents in a vector carry no signatures and count as validly signed. That holds in a conformance run only, and a gate in use verifies every document.
+
+## Known-answer hashes
+
+[hashes.yaml](hashes.yaml) holds six answers for the core's Appendix B.4: a grant, a property, a restriction, a request hash, an approval and a policy digest. Each gives an input, the canonical form as one string, and the SHA-256 of that string's UTF-8 bytes. An implementation passes when it produces the same string and the same hash from each input. A known answer for a signature needs a published test key, and none is published yet.
 
 ## The vectors
 
