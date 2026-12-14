@@ -218,6 +218,22 @@ answers:
     signature: '-----BEGIN SSH SIGNATURE----- ...'
   canonical: '{"decision":"sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b","document":{"answer":"approve","approver":"person:owner","decided":"2026-12-12T14:36:40Z","decision":"sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b","kind":"approval","request_hash":"sha256:997ed56e094dbd438e3c456a1f1641a7e70c1000002c75ac08dda4ce4ef83db7","signature":"-----BEGIN SSH SIGNATURE----- ...","spec":"adf/0.1"},"event":"approved","kind":"evidence","previous":"sha256:c07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07d","recorded":"2026-12-12T14:36:41Z","sequence":48209,"spec":"adf/0.1"}'
   hash: sha256:cd81a502dd701d0e704833e826d5bce481705fef8eb8ae27f6b9fc3b4656c022
+- name: evidence-ended-left
+  of: document
+  rule: An end at expiry that left a change made in the meantime. The record carries the fields every record carries and the two its event adds, result and verified.
+  input:
+    kind: evidence
+    spec: adf/0.1
+    sequence: 48231
+    previous: sha256:9e419e419e419e419e419e419e419e419e419e419e419e419e419e419e419e41
+    event: ended
+    decision: sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b
+    result: left
+    verified: true
+    recorded: '2026-12-12T15:36:45Z'
+    signature: '-----BEGIN SSH SIGNATURE----- ...'
+  canonical: '{"decision":"sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b","event":"ended","kind":"evidence","previous":"sha256:9e419e419e419e419e419e419e419e419e419e419e419e419e419e419e419e41","recorded":"2026-12-12T15:36:45Z","result":"left","sequence":48231,"spec":"adf/0.1","verified":true}'
+  hash: sha256:fd06b9219b645b29ae1d3108bbe19ae258186decc3acc2ab158eb61562486c2f
 - name: tool-definition
   of: tool_definition
   rule: 'Later, L10. One object with the members name, description and inputSchema, and nothing left out: the schema property named state stays.'
