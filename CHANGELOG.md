@@ -2,6 +2,25 @@
 
 Changes to the specification, newest first. Documents written to a version carry it in their `spec` field, as `adf/0.1`.
 
+## 0.1.0-draft.3, 14 December 2026
+
+Answers to the questions that the implementation plan left open after draft 2. Documents still carry `adf/0.1`.
+
+- **Decisions.** A decision carries an identifier the gate gives to it and to no other, so two decisions alike in every other field have different hashes. An allow that rests on approvals names each one by hash. A refusal carries no computed values and names its cause by the step it came from.
+- **Approvals.** When the approvals are in, the gate works through the request once more and checks them against the terms the defaults then give for the band then computed. Approvals that do not meet those terms carry nothing, and the gate asks again.
+- **Arguments.** A request carries every argument its action type declares, each of the declared type, and a count is zero or more. Step 1 reads the request and the catalog only. An asset an argument names is resolved at step 3, after the pause switch.
+- **Fallbacks.** A fallback request carries the same target, the same findings and the expired request's value for each argument the fallback declares. A fallback's type has the same target type and declares no argument the first type lacks.
+- **Strength.** A source whose record is past its freshness limit shares an upstream with every other source.
+- **Findings about a property.** The finding raised when a property's assets could not be listed has the property as its subject, written `property:` and its identifier. The gate resolves no such subject, and the finding counts toward no request.
+- **Estate map.** A fact never carries the name of a field, and no two facts on one asset share a name. A record that breaks either rule does not conform.
+- **Grants.** An identifier belongs to the content first submitted under it with a valid signature. The same content submitted again adds signatures, and other content under that identifier is refused. An unsigned grant reserves nothing.
+- **Hashes and signatures.** The fields `state`, `signatures` and `signature` are left out at the root of a document only. The first list of signers carries the installing person's signature. One signature is enough until a defaults document is in force.
+- **Policy digest.** What is in the digest is fixed for each kind of document and each state of a grant. A shadow decision's digest covers the proposed documents it evaluated.
+- **Evidence.** Every event has its fields named. A record holds a document whole in `document`. A new event, `activated`, records each signed document as it takes effect, with the signer's statement for a grant that reaches the high band.
+- **Shadow and undo.** A shadow evaluation keeps rate-limit counts of its own. When an undo window is shorter than the approval deadline, the ADF asks a person as it carries the action out.
+- **Later.** L1 names the grants and the unlocked version a promotion record supports. L7 gives a layer a parent. L8 proposals reserve no grant identifier. L10 hashes a tool definition as `name`, `description` and `inputSchema`, with nothing left out.
+- **Conformance.** 47 vectors and eleven known-answer hashes. A vector's state can carry the approvals in hand for a second pass.
+
 ## 0.1.0-draft.2, 13 December 2026
 
 Answers to the questions that planning the first implementation raised. Documents still carry `adf/0.1`.

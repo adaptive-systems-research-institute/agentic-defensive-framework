@@ -17,7 +17,7 @@ One person can own an ADF. Every requirement in the core can be met by one perso
 
 ## Status
 
-Version 0.1.0-draft.2. This is a design draft, and no implementation exists yet. The formats and rules will change as the first implementation is built, and version 0.2 will record what building it changed. 35 conformance vectors and six known-answer hashes are published, and no gate has run them yet. No schema is published.
+Version 0.1.0-draft.3. This is a design draft, and no implementation exists yet. The formats and rules will change as the first implementation is built, and version 0.2 will record what building it changed. 47 conformance vectors and eleven known-answer hashes are published, and no gate has run them yet. No schema is published.
 
 ## Reading order
 
