@@ -1,0 +1,159 @@
+kind: vector
+spec: adf/0.1
+id: core-count-argument-negative
+title: A count below zero is not a count
+uses: core
+note: >
+  The request gives the count argument as -30. A count is a whole number of zero or more, so the
+  value is not of its declared type and the request is invalid.
+
+catalog:
+- kind: action_type
+  spec: adf/0.1
+  id: purge_mail
+  verb: delete
+  target: service
+  arguments: {mailboxes: count}
+  function: evict
+  technique: Email Removal
+  preconditions: []
+  effect: A message is removed from the mailboxes named.
+  changes_state: true
+  reversibility:
+    restore: exact
+    persistence: until_undone
+    undo: restore_mail
+    undo_effort: automatic
+    undo_window: 14d
+    tested_on: [service]
+  preparation: []
+  disruption: service
+  destroys_value: false
+  no_value_for: []
+  loss_while_in_force: The message is out of every mailbox it was in.
+  residue: []
+  reach: target
+  reach_count: mailboxes
+  verification: resource.message_absent
+  unverifiable: null
+  lease: none
+  rate_limit: 5
+  fallback: null
+  on_adf_failure: hold
+  replaces: null
+  signatures: []
+
+finding_classes:
+- kind: finding_class
+  spec: adf/0.1
+  id: mail.phishing
+  subject: [service]
+  producers:
+  - {id: 'agent:mail-reader', deterministic: false}
+  replaces: null
+  signatures: []
+
+defaults:
+  kind: defaults
+  spec: adf/0.1
+  signatures_needed: 1
+  decision_valid_for: 5m
+  bands: {short_lease: 15m, small_reach: 1, wide_reach: 25}
+  matrix:
+    low: {mechanical: A3, corroborated: A2, single: A2}
+    moderate: {mechanical: A2, corroborated: A2, single: A1}
+    high: {mechanical: A1, corroborated: A1, single: A0}
+  approval:
+    low:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    moderate:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    high:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 1h
+  record_copy: null
+  locks: []
+  protected: []
+  replaces: null
+  signatures: []
+
+grants: []
+
+estate:
+- kind: asset
+  spec: adf/0.1
+  id: service:mail
+  type: service
+  owner: person:owner
+  criticality: 2
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts: []
+- kind: asset
+  spec: adf/0.1
+  id: source:mail-gateway
+  type: source
+  owner: person:owner
+  criticality: 1
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts: []
+
+findings:
+- kind: finding
+  spec: adf/0.1
+  id: f-7001
+  class: mail.phishing
+  subject: service:mail
+  assets: []
+  property: null
+  produced_by: agent:mail-reader
+  sources: ['source:mail-gateway']
+  observed: '2026-12-12T14:31:07Z'
+  evidence_ref: sha256:662d37303031662d37303031662d37303031662d37303031662d37303031662d
+
+state:
+  pause: false
+  rate_limit_counts: {purge_mail: 0}
+  rechecks: {}
+  now: '2026-12-12T14:31:09Z'
+
+request:
+  kind: action_request
+  spec: adf/0.1
+  action_type: purge_mail
+  target: service:mail
+  arguments: {mailboxes: -30}
+  findings: [f-7001]
+  requested_by: agent:responder-1
+  requested: '2026-12-12T14:31:09Z'
+
+expected:
+  computed: null
+  raised_by: []
+  lowered_by: []
+  errors: []
+  outcome: refuse
+  autonomy: null
+  refusal: invalid_request
+  lease: null
+  approval: null
+  approvals: []
+  valid_until: null

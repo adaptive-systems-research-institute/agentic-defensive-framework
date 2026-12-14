@@ -4,7 +4,7 @@ A gate conforms to the specification when it returns the expected decision for e
 
 ## Status
 
-Draft 2 of version 0.1 publishes 35 vectors in [core/](core/) and six known-answer hashes in [hashes.yaml](hashes.yaml). No gate has run them yet. The cases in the last table on this page have no vector yet, because each needs signed documents or more than one request.
+Draft 3 of version 0.1 publishes 47 vectors in [core/](core/) and eleven known-answer hashes in [hashes.yaml](hashes.yaml). No gate has run them yet. The cases in the last table on this page have no vector yet, because each needs signed documents, more than one request or an action carried out.
 
 ## Layout
 
@@ -12,7 +12,7 @@ Draft 2 of version 0.1 publishes 35 vectors in [core/](core/) and six known-answ
 |---|---|
 | `core/` | Vectors that use the core alone. A gate passes them with every Later item absent |
 | `later/` | One folder for each Later item, created with the item's first vector. Supporting an item changes the decision of no core vector |
-| `hashes.yaml` | Known answers for the canonical form, a document's hash, the request hash and the policy digest |
+| `hashes.yaml` | Known answers for the canonical form, a document's hash, the request hash, the policy digest and the hash of a tool definition |
 
 ## Format
 
@@ -25,17 +25,19 @@ A vector is one YAML file. Its parts are documents in the formats of the core's 
 | `defaults`, `grants` | The defaults document and the grants presented to the gate. A grant's `state` is the state the gate last recorded for it, and the time still decides expiry |
 | `estate` | The assets the gate can see, with the sources of telemetry among them. An asset that is absent is one the map does not hold |
 | `findings` | The findings the request cites |
-| `state` | `pause`: true, false or `unreadable`. `rate_limit_counts`: the count for each action type, or `unreadable`. `rechecks`: the answer for each finding whose check the gate had run again, as `holds`, `fails` or `no_answer`. `now`: the time of the decision |
+| `state` | `pause`: true, false or `unreadable`. `rate_limit_counts`: the count for each action type, or `unreadable`. `rechecks`: the answer for each finding whose check the gate had run again, as `holds`, `fails` or `no_answer`. `now`: the time of the decision. `asking_decision` and `approvals`: present when the gate works through a request once more, as the hash of the decision that asked and the approvals that came in for it, each in the format of A.8 |
 | `request` | One action request |
 | `expected` | The decision, in the fields of Appendix A.4 |
 
-A gate passes a vector when its decision equals `expected` in every field `expected` carries. The hashes, the digests, the time decided and the reasons are outside the comparison. The lists `raised_by`, `lowered_by` and `errors` compare as sets. For a refusal the comparison covers `outcome`, `autonomy` and `refusal`.
+A gate passes a vector when its decision equals `expected` in every field `expected` carries, and a field the decision leaves out compares as null. The decision's identifier, the request hash, the digests, the time decided and the reasons are outside the comparison. The lists `raised_by`, `lowered_by`, `errors` and `approvals` compare as sets. For a refusal the comparison covers `outcome`, `autonomy` and `refusal`.
+
+A vector with approvals in its state is the second pass over a request. The decision that asked is not in the vector. The state gives its hash, and each approval's `request_hash` is the hash of the vector's request.
 
 The documents in a vector carry no signatures and count as validly signed. That holds in a conformance run only, and a gate in use verifies every document.
 
 ## Known-answer hashes
 
-[hashes.yaml](hashes.yaml) holds six answers for the core's Appendix B.4: a grant, a property, a restriction, a request hash, an approval and a policy digest. Each gives an input, the canonical form as one string, and the SHA-256 of that string's UTF-8 bytes. An implementation passes when it produces the same string and the same hash from each input. A known answer for a signature needs a published test key, and none is published yet.
+[hashes.yaml](hashes.yaml) holds eleven answers. Ten are for the core's Appendix B.4: a grant, a property, a restriction, a request hash, an approval, a policy digest, a decision, the same decision under a second identifier, an evidence record that holds a signed approval, and a policy digest over documents in every state. One is for Later, L10: a tool definition whose schema has a property named `state`. Each gives an input, the canonical form as one string, and the SHA-256 of that string's UTF-8 bytes. An implementation passes when it produces the same string and the same hash from each input. A known answer for a signature needs a published test key, and none is published yet.
 
 ## The vectors
 
@@ -76,6 +78,18 @@ The documents in a vector carry no signatures and count as validly signed. That 
 | [sources-share-an-upstream](core/sources-share-an-upstream.yaml) | Two findings whose sources share an upstream do not corroborate | Require approval |
 | [read-on-critical-host](core/read-on-critical-host.yaml) | An action that changes no state is in the low band on any target | Allow at A2 |
 | [count-argument-widens-reach](core/count-argument-widens-reach.yaml) | A count carried in the request adds to reach | Advise |
+| [approved-request-allowed](core/approved-request-allowed.yaml) | The approval a request needed is in, and the action is allowed at A1 | Allow at A1 |
+| [approved-request-approver-no-longer-named](core/approved-request-approver-no-longer-named.yaml) | An approval from a person the terms no longer name does not count | Require approval |
+| [approved-request-more-approvals-now-needed](core/approved-request-more-approvals-now-needed.yaml) | An approval that was enough when asked is checked against the number now needed | Require approval |
+| [approved-request-while-paused](core/approved-request-while-paused.yaml) | An approved request gets advice when the pause switch is on at the second pass | Advise |
+| [approval-names-another-decision](core/approval-names-another-decision.yaml) | An approval that names another decision is not counted | Require approval |
+| [fact-named-like-a-field](core/fact-named-like-a-field.yaml) | An asset record with a fact named like a field does not conform | Refuse |
+| [declared-argument-missing](core/declared-argument-missing.yaml) | A request that leaves out a declared argument is invalid | Refuse |
+| [count-argument-negative](core/count-argument-negative.yaml) | A count below zero is not a count | Refuse |
+| [argument-asset-not-in-map](core/argument-asset-not-in-map.yaml) | An asset an argument names that the map does not hold refuses the request | Refuse |
+| [argument-asset-not-in-map-while-paused](core/argument-asset-not-in-map-while-paused.yaml) | The pause switch comes before the map is read | Advise |
+| [upstream-source-record-stale](core/upstream-source-record-stale.yaml) | A source record past its freshness limit establishes no independence | Require approval |
+| [finding-about-a-property](core/finding-about-a-property.yaml) | A finding whose subject is a property counts toward no request | Require approval |
 
 ## Cases with no vector yet
 
@@ -83,17 +97,24 @@ The documents in a vector carry no signatures and count as validly signed. That 
 |---|---|
 | A grant whose signature does not verify, or that was changed after signing | The grant is ignored |
 | A grant with fewer valid signatures than the defaults ask for | The grant stays proposed |
+| The content of a proposed grant submitted again with another valid signature | The gate keeps both signatures, and the grant becomes active once enough are valid and the lock checks pass |
+| Other content under an identifier the gate holds | The grant is refused, whatever state the first is in |
+| An unsigned grant under an identifier nobody has signed for | The identifier stays free |
+| The first list of signers | It carries the installing person's signature, and the gate verifies it against the key in the list |
+| An action type whose fallback has another target type, or declares an argument it lacks | The version does not take effect |
 | A new version of a document whose `replaces` does not name the version in force | It does not take effect, and the version in force stays |
 | A lock or a protected rule for which the gate can build no request | The document that carries it does not take effect |
 | The catalog, the defaults or the list of signers cannot be read | Every request is refused |
 | The evidence ledger cannot be written | Every request that would change state is refused |
-| The approvals a request needs arrive before its deadline | The gate works through the request again and allows it at A1, and the decision names the approvals |
-| An approval that names another decision | It is not counted |
 | An approver rejects a request | The request ends, and no fallback follows |
-| A request expires unanswered and its action type names a fallback | The ADF requests the fallback once, on the same target |
+| A request expires unanswered and its action type names a fallback | The ADF requests the fallback once, on the same target, with the same findings and the expired request's value for each argument the fallback declares |
+| Two identical requests decided in the same second | Two decisions with different identifiers and hashes. Each is approved, carried out and counted apart from the other |
 | A decision presented for execution after its validity window | The actuator refuses it |
 | An approved action when the count is at the rate limit | The action runs and is counted |
 | An action carried out exactly one hour before a decision | It is outside the count |
+| A shadow decision to allow | It is in no count of the ADF in use, and the shadow evaluation counts it as carried out when it was decided |
+| An action whose undo window is shorter than the approval deadline for its band | The ADF asks a person to confirm or undo it as it carries the action out |
 | A lease expires while the pause switch is on | The action ends |
 | A lease expires after a person changed the target | The change stands, and the undo does not run |
 | A restriction pauses a grant, and a signer lifts it | The grant gives nothing while paused and applies again once lifted |
+| A paused grant reaches its expiry | The grant and the restriction that paused it leave the policy digest at that instant |

@@ -193,4 +193,5 @@ expected:
   refusal: facts
   lease: null
   approval: null
+  approvals: []
   valid_until: null

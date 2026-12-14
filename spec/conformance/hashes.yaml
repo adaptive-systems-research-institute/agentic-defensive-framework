@@ -1,9 +1,10 @@
 kind: hash_answers
 spec: adf/0.1
 note: >
-  Known answers for the canonical form and the hashes of the core's Appendix B.4. Each answer gives
-  an input, the canonical form as one string, and the SHA-256 of that string's UTF-8 bytes. A
-  signature shown as "..." is an abbreviation, and it is outside every canonical form here.
+  Known answers for the canonical form and the hashes of the core's Appendix B.4, and one for Later,
+  L10. Each answer gives an input, the canonical form as one string, and the SHA-256 of that string's
+  UTF-8 bytes. A signature shown as "..." is an abbreviation. At the root of a document it is outside
+  the canonical form, and deeper in a document it is hashed as the string shown.
 
 answers:
 - name: grant
@@ -82,7 +83,7 @@ answers:
 - name: approval
   of: document
   rule: The field signature is left out. An approver signs these bytes.
-  input:
+  input: &id001
     kind: approval
     spec: adf/0.1
     decision: sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b
@@ -102,3 +103,190 @@ answers:
   - sha256:a4f162031e3588b78823547661204a8fdaf636748f43003fc431332dc5b20b63
   canonical: '["sha256:404200c2f9ac3cbfa5ce0eee48c2ef91487e6964ea1d401e393f444ea95b549b","sha256:67f86edea6f12bf254293f84bd4d28fc08efa9db86205dc9f10768b4d58f1c73","sha256:a4f162031e3588b78823547661204a8fdaf636748f43003fc431332dc5b20b63"]'
   hash: sha256:bb8a0a93f25fde3fe1c1de177429e1f988e5af349ab27f119e42555e26b2c8c3
+- name: decision
+  of: document
+  rule: A decision is hashed whole, its identifier included.
+  input:
+    kind: decision
+    spec: adf/0.1
+    id: d-48211
+    request_hash: sha256:c1f26d364d71fe16318a0aafbb18652f6d04090abb31cd1316bab180cc8d5575
+    action_type: isolate_host
+    target: host:ws-0412
+    arguments: {}
+    findings:
+    - f-4001
+    - f-4002
+    requested_by: agent:responder-1
+    decided: '2026-12-12T14:31:09Z'
+    shadow: false
+    computed:
+      target: host:ws-0412
+      strength: corroborated
+      reach:
+        count: 1
+        highest_criticality: 1
+      reversibility:
+        restore: exact
+        persistence: until_undone
+        undo_effort: automatic
+        undo_window: none
+        residue: []
+      disruption: one
+      destroys_value: false
+      band: moderate
+    raised_by:
+    - default: moderate.corroborated
+      level: A2
+    lowered_by: []
+    errors: []
+    outcome: allow
+    autonomy: A2
+    refusal: null
+    lease: 1h
+    approval: null
+    approvals: []
+    valid_until: '2026-12-12T14:36:09Z'
+    policy_digest: sha256:bb8a0a93f25fde3fe1c1de177429e1f988e5af349ab27f119e42555e26b2c8c3
+    compiled_digest: null
+    reasons:
+    - the default for the moderate band at corroborated strength gives A2
+  canonical: '{"action_type":"isolate_host","approval":null,"approvals":[],"arguments":{},"autonomy":"A2","compiled_digest":null,"computed":{"band":"moderate","destroys_value":false,"disruption":"one","reach":{"count":1,"highest_criticality":1},"reversibility":{"persistence":"until_undone","residue":[],"restore":"exact","undo_effort":"automatic","undo_window":"none"},"strength":"corroborated","target":"host:ws-0412"},"decided":"2026-12-12T14:31:09Z","errors":[],"findings":["f-4001","f-4002"],"id":"d-48211","kind":"decision","lease":"1h","lowered_by":[],"outcome":"allow","policy_digest":"sha256:bb8a0a93f25fde3fe1c1de177429e1f988e5af349ab27f119e42555e26b2c8c3","raised_by":[{"default":"moderate.corroborated","level":"A2"}],"reasons":["the default for the moderate band at corroborated strength gives A2"],"refusal":null,"request_hash":"sha256:c1f26d364d71fe16318a0aafbb18652f6d04090abb31cd1316bab180cc8d5575","requested_by":"agent:responder-1","shadow":false,"spec":"adf/0.1","target":"host:ws-0412","valid_until":"2026-12-12T14:36:09Z"}'
+  hash: sha256:4599aced6a68f9bebd7fd3734c56c9c74754fab670c7fcb62fb8d60d6fdc58b8
+- name: decision-same-second
+  of: document
+  rule: A second identical request decided in the same second gets a decision that differs only in its identifier, and so in its hash.
+  input:
+    kind: decision
+    spec: adf/0.1
+    id: d-48212
+    request_hash: sha256:c1f26d364d71fe16318a0aafbb18652f6d04090abb31cd1316bab180cc8d5575
+    action_type: isolate_host
+    target: host:ws-0412
+    arguments: {}
+    findings:
+    - f-4001
+    - f-4002
+    requested_by: agent:responder-1
+    decided: '2026-12-12T14:31:09Z'
+    shadow: false
+    computed:
+      target: host:ws-0412
+      strength: corroborated
+      reach:
+        count: 1
+        highest_criticality: 1
+      reversibility:
+        restore: exact
+        persistence: until_undone
+        undo_effort: automatic
+        undo_window: none
+        residue: []
+      disruption: one
+      destroys_value: false
+      band: moderate
+    raised_by:
+    - default: moderate.corroborated
+      level: A2
+    lowered_by: []
+    errors: []
+    outcome: allow
+    autonomy: A2
+    refusal: null
+    lease: 1h
+    approval: null
+    approvals: []
+    valid_until: '2026-12-12T14:36:09Z'
+    policy_digest: sha256:bb8a0a93f25fde3fe1c1de177429e1f988e5af349ab27f119e42555e26b2c8c3
+    compiled_digest: null
+    reasons:
+    - the default for the moderate band at corroborated strength gives A2
+  canonical: '{"action_type":"isolate_host","approval":null,"approvals":[],"arguments":{},"autonomy":"A2","compiled_digest":null,"computed":{"band":"moderate","destroys_value":false,"disruption":"one","reach":{"count":1,"highest_criticality":1},"reversibility":{"persistence":"until_undone","residue":[],"restore":"exact","undo_effort":"automatic","undo_window":"none"},"strength":"corroborated","target":"host:ws-0412"},"decided":"2026-12-12T14:31:09Z","errors":[],"findings":["f-4001","f-4002"],"id":"d-48212","kind":"decision","lease":"1h","lowered_by":[],"outcome":"allow","policy_digest":"sha256:bb8a0a93f25fde3fe1c1de177429e1f988e5af349ab27f119e42555e26b2c8c3","raised_by":[{"default":"moderate.corroborated","level":"A2"}],"reasons":["the default for the moderate band at corroborated strength gives A2"],"refusal":null,"request_hash":"sha256:c1f26d364d71fe16318a0aafbb18652f6d04090abb31cd1316bab180cc8d5575","requested_by":"agent:responder-1","shadow":false,"spec":"adf/0.1","target":"host:ws-0412","valid_until":"2026-12-12T14:36:09Z"}'
+  hash: sha256:81c3e27c3f0890db3f97947765354e646c9328dd8b227630cc79ba1a3fcc19cd
+- name: evidence-approved
+  of: document
+  rule: The three fields are left out at the root only. The record's own signature is out, and the approval it holds keeps its signature.
+  input:
+    kind: evidence
+    spec: adf/0.1
+    sequence: 48209
+    previous: sha256:c07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07d
+    event: approved
+    decision: sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b
+    document: *id001
+    recorded: '2026-12-12T14:36:41Z'
+    signature: '-----BEGIN SSH SIGNATURE----- ...'
+  canonical: '{"decision":"sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b","document":{"answer":"approve","approver":"person:owner","decided":"2026-12-12T14:36:40Z","decision":"sha256:8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b8e2b","kind":"approval","request_hash":"sha256:997ed56e094dbd438e3c456a1f1641a7e70c1000002c75ac08dda4ce4ef83db7","signature":"-----BEGIN SSH SIGNATURE----- ...","spec":"adf/0.1"},"event":"approved","kind":"evidence","previous":"sha256:c07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07dc07d","recorded":"2026-12-12T14:36:41Z","sequence":48209,"spec":"adf/0.1"}'
+  hash: sha256:cd81a502dd701d0e704833e826d5bce481705fef8eb8ae27f6b9fc3b4656c022
+- name: tool-definition
+  of: tool_definition
+  rule: 'Later, L10. One object with the members name, description and inputSchema, and nothing left out: the schema property named state stays.'
+  input:
+    name: isolate_endpoint
+    description: Isolate or release one endpoint.
+    inputSchema:
+      type: object
+      properties:
+        host:
+          type: string
+        state:
+          type: string
+          enum:
+          - isolated
+          - released
+      required:
+      - host
+      - state
+  canonical: '{"description":"Isolate or release one endpoint.","inputSchema":{"properties":{"host":{"type":"string"},"state":{"enum":["isolated","released"],"type":"string"}},"required":["host","state"],"type":"object"},"name":"isolate_endpoint"}'
+  hash: sha256:660103f564285a1b8a507163c50ea56226aea09baddd10311789c70dbdb23c91
+- name: policy-digest-membership
+  of: policy_digest_membership
+  rule: Each hash stands for the document its case names. The digest covers those in force at the time decided and leaves the others out.
+  input:
+  - case: defaults, the version in force
+    hash: sha256:1ab54f6385b9446a2c0afd4314bcdb8515b7a489a46f9ee02f6166c2a01b93e0
+    in_digest: true
+  - case: defaults, the version it replaced
+    hash: sha256:a339c792a98546dc5bb80413d7d332dcb1c55ca0c22669dc59bf45584de9afd5
+    in_digest: false
+  - case: action type, a new version that has not taken effect
+    hash: sha256:97d8dc7bc8860edc02ace1474387338ef3ee075e9694afd9790f9133a4c69f2a
+    in_digest: false
+  - case: list of signers, the version in force
+    hash: sha256:675a9f9e5d56521ccb9e6db64451789ae29e88cd0c773e6f96c897995de37fcc
+    in_digest: true
+  - case: grant, active
+    hash: sha256:b0ded909523077300034d943dd89679522e2c08a96e7cd9e17c51ef0743d8e32
+    in_digest: true
+  - case: grant, paused
+    hash: sha256:12fb8ac2b65468ce4d23e8994cd568be75bea003537db6daee8d0f14ef373f54
+    in_digest: true
+  - case: restriction that pauses that grant
+    hash: sha256:06d3fffc4e0d21473d66d294ddf005e9898accbee1b28e7905c9aa38ec280b1e
+    in_digest: true
+  - case: grant, proposed
+    hash: sha256:ee31c4bdacd54ada15bd1e2cc8034dab61969716c668c3faff8b72e26a701506
+    in_digest: false
+  - case: grant, expired at the time decided
+    hash: sha256:811173f6d40ff807a564aee6fc88f87b5b134bd54fe63b3e370ac3626b39d2c3
+    in_digest: false
+  - case: restriction that paused the expired grant
+    hash: sha256:64dbfe7f84e25567beb23c8e60baf785502a32b7cb04e004d479a133e5318c14
+    in_digest: false
+  - case: grant, revoked
+    hash: sha256:5bf2ecd84785af28cc882363861bdf60727249cdd1bc7b2c724a11d46a3a7156
+    in_digest: false
+  - case: restriction that revoked it
+    hash: sha256:ccf193a4901b963466a1cce65175d96cf48ab8c670420a19185f00297017bce6
+    in_digest: false
+  - case: restriction that adds a lock
+    hash: sha256:63c999e4482a2ebaac25af8a2c5d64e4d32dc603aa1b66df629cadc1e9a0529b
+    in_digest: true
+  - case: restriction that a lift ended
+    hash: sha256:2bf1737539de0fa0ea59dc8fd22109b0d0e429540d36a82f418866d738502913
+    in_digest: false
+  - case: the lift that ended it
+    hash: sha256:fec7c44b82aa8a4736ce3fc2f6158d922b85ef284d90b0dde39a8e3d48a08348
+    in_digest: false
+  canonical: '["sha256:06d3fffc4e0d21473d66d294ddf005e9898accbee1b28e7905c9aa38ec280b1e","sha256:12fb8ac2b65468ce4d23e8994cd568be75bea003537db6daee8d0f14ef373f54","sha256:1ab54f6385b9446a2c0afd4314bcdb8515b7a489a46f9ee02f6166c2a01b93e0","sha256:63c999e4482a2ebaac25af8a2c5d64e4d32dc603aa1b66df629cadc1e9a0529b","sha256:675a9f9e5d56521ccb9e6db64451789ae29e88cd0c773e6f96c897995de37fcc","sha256:b0ded909523077300034d943dd89679522e2c08a96e7cd9e17c51ef0743d8e32"]'
+  hash: sha256:f93006baa3f0b64628f2d22efa11736f02a0486d6670720239d7014e23c2a972

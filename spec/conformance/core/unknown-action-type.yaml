@@ -193,4 +193,5 @@ expected:
   refusal: unknown_action_type
   lease: null
   approval: null
+  approvals: []
   valid_until: null

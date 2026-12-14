@@ -208,4 +208,5 @@ expected:
     needed: 1
     deadline: 30m
     expires: '2026-12-12T15:01:09Z'
+  approvals: []
   valid_until: null

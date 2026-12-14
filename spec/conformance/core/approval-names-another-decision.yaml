@@ -1,0 +1,209 @@
+kind: vector
+spec: adf/0.1
+id: core-approval-names-another-decision
+title: An approval that names another decision is not counted
+uses: core
+note: >
+  The approval in hand is signed by the owner and names a decision other than the one that asked.
+  An approval binds to one decision, so it does not count. The level is A1 and the gate asks
+  again.
+
+catalog:
+- kind: action_type
+  spec: adf/0.1
+  id: isolate_host
+  verb: contain
+  target: host
+  arguments: {}
+  function: isolate
+  technique: Network Isolation
+  preconditions: [resource.isolation_supported]
+  effect: The host can reach only the management network.
+  changes_state: true
+  reversibility:
+    restore: exact
+    persistence: until_undone
+    undo: release_host
+    undo_effort: automatic
+    undo_window: none
+    tested_on: [workstation, server]
+  preparation: []
+  disruption: one
+  destroys_value: false
+  no_value_for: []
+  loss_while_in_force: Every service the host provides is unreachable.
+  residue: []
+  reach: dependents
+  reach_count: null
+  verification: resource.isolated
+  unverifiable: null
+  lease: 1h
+  rate_limit: 20
+  fallback: null
+  on_adf_failure: hold
+  replaces: null
+  signatures: []
+
+finding_classes:
+- kind: finding_class
+  spec: adf/0.1
+  id: host.intrusion
+  subject: [host]
+  producers:
+  - {id: 'rule:edr-behavior', deterministic: false}
+  - {id: 'agent:proxy-reader', deterministic: false}
+  - {id: 'agent:triage', deterministic: false}
+  replaces: null
+  signatures: []
+- kind: finding_class
+  spec: adf/0.1
+  id: malware.known_hash
+  subject: [host]
+  producers:
+  - {id: 'check:known-bad-hash', deterministic: true}
+  replaces: null
+  signatures: []
+
+defaults:
+  kind: defaults
+  spec: adf/0.1
+  signatures_needed: 1
+  decision_valid_for: 5m
+  bands: {short_lease: 15m, small_reach: 1, wide_reach: 25}
+  matrix:
+    low: {mechanical: A3, corroborated: A2, single: A2}
+    moderate: {mechanical: A2, corroborated: A2, single: A1}
+    high: {mechanical: A1, corroborated: A1, single: A0}
+  approval:
+    low:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    moderate:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 30m
+    high:
+      approvers: ['person:owner']
+      needed: 1
+      deadline: 1h
+  record_copy: null
+  locks: []
+  protected: []
+  replaces: null
+  signatures: []
+
+grants: []
+
+estate:
+- kind: asset
+  spec: adf/0.1
+  id: host:ws-0412
+  type: workstation
+  owner: person:owner
+  address: 10.20.4.12
+  criticality: 1
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts:
+  - {name: isolation_supported, value: true, source: 'source:edr', confirmed: '2026-12-12T13:05:00Z', fresh_for: 24h}
+- kind: asset
+  spec: adf/0.1
+  id: source:edr
+  type: source
+  owner: person:owner
+  criticality: 1
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts: []
+- kind: asset
+  spec: adf/0.1
+  id: source:proxy-log
+  type: source
+  owner: person:owner
+  criticality: 1
+  depends_on: []
+  dependents: []
+  reachable_by: []
+  tags: []
+  shared_writable: false
+  source: source:inventory
+  confirmed: '2026-12-12T13:00:00Z'
+  fresh_for: 7d
+  facts: []
+
+findings:
+- kind: finding
+  spec: adf/0.1
+  id: f-4002
+  class: host.intrusion
+  subject: host:ws-0412
+  assets: []
+  property: null
+  produced_by: agent:proxy-reader
+  sources: ['source:proxy-log']
+  observed: '2026-12-12T14:31:07Z'
+  evidence_ref: sha256:662d34303032662d34303032662d34303032662d34303032662d34303032662d
+
+state:
+  pause: false
+  rate_limit_counts: {isolate_host: 0}
+  rechecks: {}
+  now: '2026-12-12T14:31:09Z'
+  asking_decision: sha256:5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c5d0c
+  approvals:
+  - {kind: approval, spec: adf/0.1, decision: 'sha256:a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1',
+    request_hash: 'sha256:8c8be0beb6bbb63ae842f73a1fd26972382d54078b8236592f468ddd72a75817', approver: 'person:owner', answer: approve,
+    decided: '2026-12-12T14:30:40Z'}
+
+request:
+  kind: action_request
+  spec: adf/0.1
+  action_type: isolate_host
+  target: host:ws-0412
+  arguments: {}
+  findings: [f-4002]
+  requested_by: agent:responder-1
+  requested: '2026-12-12T14:12:03Z'
+
+expected:
+  computed:
+    target: host:ws-0412
+    strength: single
+    reach: {count: 1, highest_criticality: 1}
+    reversibility:
+      restore: exact
+      persistence: until_undone
+      undo_effort: automatic
+      undo_window: none
+      residue: []
+    disruption: one
+    destroys_value: false
+    band: moderate
+  raised_by:
+  - {default: moderate.single, level: A1}
+  lowered_by: []
+  errors: []
+  outcome: require_approval
+  autonomy: A1
+  refusal: null
+  lease: 1h
+  approval:
+    approvers: ['person:owner']
+    needed: 1
+    deadline: 30m
+    expires: '2026-12-12T15:01:09Z'
+  approvals: []
+  valid_until: null
