@@ -1,8 +1,8 @@
 # Agentic Defensive Framework: reference specification, core
 
-Version 0.1.0, 14 December 2026
+Version 0.1.1, 14 December 2026
 
-This is the first release. No implementation exists yet, and version 0.2 will record what building one changes. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
+No implementation exists yet, and version 0.2 will record what building one changes. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
 
 The specification has two parts. This document is the core: what an ADF needs to ban a brute-force source, revoke a leaked credential, isolate a workstation, isolate a critical host and rebuild a host under its owner's authority, with a pause switch and a rate limit as brakes. [Later](later.md) holds twelve additions. Each builds on the core and changes none of it, and an implementation of the core is complete without them.
 
@@ -246,7 +246,7 @@ A grant is written and signed before it is needed, by a person accountable for t
 
 A grant raises what agents may do and never lowers it. Everything else that shapes an action has one home. The lease, the rate limit and the fallback belong to the action type (section 7.1). The approvers and their deadline belong to the defaults, by regret band (section 8.3). Locks and protected targets do the lowering (section 8.3).
 
-A grant has a state: proposed, active, paused, expired or revoked. The gate keeps the state, and no signature covers it. A grant is proposed until it carries enough valid signatures and the policy with the grant in it passes the lock checks of Appendix C, and it is then active. One valid signature is enough, unless the defaults ask for more (section 8.3). The gate first holds a grant when it receives one with a valid signature, and from then the identifier belongs to that content. A signer adds a signature by submitting the same content again: the gate keeps every valid signature it has received for the grant and checks the grant again against the policy then in force. A grant with other content under an identifier the gate holds is refused, whatever state the first is in. An unsigned grant reserves nothing, and submitting the content of a revoked or an expired grant again changes nothing. A grant is paused while a restriction pauses it, revoked once a restriction revokes it (section 8.6), and expired from the time it names. Expiry needs no record: a grant gives nothing from that instant, whatever state the gate last recorded for it. Signing is what activates a grant, so a state written into a file changes nothing. A signature covers the grant's content, and a grant changed after signing no longer verifies and is ignored.
+A grant has a state: proposed, active, paused, expired or revoked. The gate keeps the state, and no signature covers it. A grant is proposed until it carries enough valid signatures and the policy with the grant in it passes the lock checks of Appendix C, and it is then active. One valid signature is enough, unless the defaults ask for more (section 8.3). A grant names its signers, the people accountable for it, and only their signatures count toward it. A grant that names fewer signers than the number of signatures the defaults ask for stays proposed. The list is part of the signed content, so adding a person takes a new grant under a new identifier. The gate first holds a grant when it receives one with a valid signature, and from then the identifier belongs to that content. A signer adds a signature by submitting the same content again: the gate keeps every valid signature it has received for the grant and checks the grant again against the policy then in force. A grant with other content under an identifier the gate holds is refused, whatever state the first is in. An unsigned grant reserves nothing, and submitting the content of a revoked or an expired grant again changes nothing. A grant is paused while a restriction pauses it, revoked once a restriction revokes it (section 8.6), and expired from the time it names. Expiry needs no record: a grant gives nothing from that instant, whatever state the gate last recorded for it. Signing is what activates a grant, so a state written into a file changes nothing. A signature covers the grant's content, and a grant changed after signing no longer verifies and is ignored.
 
 Writing a grant is where risk is weighed against reward. The first question is the low-regret test from Johns Hopkins APL's IACD program: would this action disrupt operations even if the finding behind it were wrong? An action that passes is a candidate for a standing grant. For each action type and scope, the owners then compare two losses: what acting costs when the action is wrong or has side effects, and what waiting for a person costs at the attacker's pace. Google's Threat Intelligence Group logged the ARTEX framework acting in bursts of roughly 2 to 25 seconds, and Microsoft reports multiple instances where the time from first targeting to privileged access was under three hours. The grant records the owners' answer, and the gate applies it without weighing anything again.
 
@@ -293,7 +293,7 @@ An action type declares its lease, and every action of that type carries it, how
 
 The end at expiry belongs to the action. The decision that allowed the action covers it, so it needs no approval and no decision of its own, it runs while the pause switch is on, and it is not counted against a rate limit. An undo requested at any other time is a request like any other (section 7.2).
 
-At expiry the undo runs only if the target is still in the state the ADF left it in. A change a person made in the meantime stands. When the undo fails or its effect cannot be verified, the ADF records that, treats the action as still in force and notifies the approvers the defaults name for the action's regret band.
+At expiry the undo runs only if the target is still in the state the ADF left it in: every attribute the action changed, which its record lists under `state_before`, still holds the value the action gave it. Any other value is a change made in the meantime, and it stands, whether a person made it or something else did, because the ADF sees only that the state differs. No undo runs, the record of the end says that the ADF left the target as it found it, and for the ADF the action has ended: it is in force no longer, and no notice is required. A person who wants an action kept as the ADF made it confirms it before the lease ends. When the ADF cannot read the target's state at expiry, the undo does not run either, and the end has failed. When the end fails or its effect cannot be verified, the ADF records that, treats the action as still in force and notifies the approvers the defaults name for the action's regret band.
 
 ### 8.5 Rate limits and the pause switch
 
@@ -349,7 +349,7 @@ An action type MAY name a fallback: the lowest-regret action type that holds the
 
 The gate writes a record of every decision before anything is carried out. What follows a decision is written as further records that name it: an approval or a rejection, the action carried out with its result and verification, a confirmation or an extension, the end at expiry, an undo. A restriction and a lift are records too, and so is each signed document as it takes effect. In shadow mode the gate writes the decision, marked as shadow, and no record says the action was carried out. A shadow decision's policy digest covers the documents the shadow evaluation used, proposed ones among them (Appendix B.4).
 
-Together the records for one decision hold: the action request; the findings and property behind it; the grants or the approvers; the strength, reach, criticality, reversibility profile and regret band the gate computed; the state before the action; the result and its verification; the undo handle and its expiry; the agent, model, harness version and settings; who or what made the request; a digest of the policy in force and, where the gate compiles it into another form, a digest of the compiled policy set; whether the result was verified or left unverified; the cost in tokens and time. A decision made when the policy could not be read carries no digest and says why.
+Together the records for one decision hold: the action request, in the fields the decision repeats from it (Appendix A.4); the identifiers of the findings behind it, and through each finding its property; the grants or the approvers; the strength, reach, criticality, reversibility profile and regret band the gate computed; the state before the action; the result and its verification; the undo handle and its expiry; the agent, model, harness version and settings; who or what made the request; a digest of the policy in force and, where the gate compiles it into another form, a digest of the compiled policy set; whether the result was verified or left unverified; the cost in tokens and time. A decision made when the policy could not be read carries no digest and says why.
 
 The record SHOULD extend the Remediation Activity event of the Open Cybersecurity Schema Framework (OCSF, class 7001), which already carries the D3FEND tactic and a command identifier. This specification adds what that event lacks: the grant, the computed reversibility profile and regret band, the undo handle and the agent's model and harness.
 
@@ -520,7 +520,7 @@ kind: grant
 spec: adf/0.1
 id: isolate-workstations
 state: active                # kept by the gate: proposed | active | paused | expired | revoked
-signers: [person:owner]
+signers: [person:owner]      # the people accountable for the grant; a signature counts only from one of them
 signatures:                  # each covers the canonical form, Appendix B.4
   - {signer: person:owner, signature: "-----BEGIN SSH SIGNATURE----- ..."}
 expires: 2027-06-30T00:00:00Z   # the grant is in force before this time
@@ -649,6 +649,8 @@ A gap in the estate map shows in `computed`, and a check that gave no answer sho
 
 A decision carries every field above, null or empty where it does not apply. The identifier is inside the canonical form, so two decisions alike in every other field have different hashes. An approval, an execution and the count for a rate limit each refer to one decision.
 
+The decision repeats the request. Its `action_type`, `target`, `arguments`, `findings` and `requested_by` are the request's own values, null where a malformed request carried none, and `request_hash` binds the first four (Appendix B.4). This is how the ledger holds a request, and no record holds the request document beside it. The request's `requested` is the time its requester states. The gate checks that it is a time and reads nothing else from it, and no decision or record repeats it: the times in the ledger are the gate's own.
+
 ### A.5 Estate map: asset
 
 ```yaml
@@ -756,7 +758,7 @@ target: ip_address:203.0.113.40
 arguments: {where: service:ssh-gateway}
 findings: [f-2291]
 requested_by: agent:responder-1
-requested: 2026-12-12T14:31:09Z
+requested: 2026-12-12T14:31:09Z   # the time the requester states; the gate checks that it is a time, and no record repeats it (A.4)
 ```
 
 ```yaml
@@ -781,7 +783,7 @@ event: carried_out           # see the table below
 decision: sha256:8e2b...44d0  # hash of the A.4 decision the record belongs to; null where the table says so
 state_before: {blocked: false}
 result: applied              # applied | failed
-verified: true               # true | false | unverifiable, for the reason the action type states
+verified: true               # true | false | unverifiable, as the paragraph below the table defines it
 undo: {action_type: unblock_ip, window_until: null}
 lease_until: 2026-12-12T14:41:10Z   # null when the action type declares no lease
 agent: {id: agent:responder-1, model: the model in force, harness: the harness and its version, settings_digest: sha256:77aa...10fe}
@@ -819,11 +821,13 @@ signature: "-----BEGIN SSH SIGNATURE----- ..."
 | `expired` | The decision that asked | Nothing. The request reached its deadline unanswered |
 | `carried_out` | The decision that allowed the action | `state_before`, `result`, `verified`, `undo`, `lease_until`, `agent` and `cost`, as in the first example |
 | `confirmed`, `extended` | The decision that allowed the action | `by`: the person. `lease_until`: the new end of the lease, null once confirmed |
-| `ended` | The decision that allowed the action | The end at the lease's expiry. `result`: `applied`, `failed`, or `left` when a person had changed the target. `verified` |
+| `ended` | The decision that allowed the action | The end at the lease's expiry. `result`: `applied`, `failed`, or `left` when the target had been changed in the meantime and no undo ran. `verified`, as the paragraph below this table defines it |
 | `undone` | The decision that allowed the action | An end at any other time. `by`: the person who ended the action, or null. `undo_decision`: the hash of the decision that allowed the undo, or null when a person ended it. `result` and `verified` |
 | `restricted` | Nothing, and is null | `document`: the restriction of A.11 |
 | `lifted` | Nothing, and is null | `document`: the lift of A.11 |
 | `activated` | Nothing, and is null | `document`: the signed document that took effect, a grant or a version of any other kind. `statement`: what the signer said can be lost and why the loss is accepted, for a grant that reaches the high band (section 8.3), or null |
+
+`verified` is `true` when the verification condition holds after the event and `false` when it does not. It is `unverifiable` when the action type states a reason in place of a condition, or when the condition could not be evaluated (Appendix B.1). For an action carried out, the condition is its action type's. For an end, it is the condition of the action type that undoes the action. In an `ended` record with `left`, no undo ran and `verified` is `true`: the ADF read the target and found a state other than the one it had left (section 8.4), and that read is the confirmation. The field then says nothing about whether the action's effect remains. When the target's state could not be read at expiry, the result is `failed` and `verified` is `unverifiable`.
 
 ### A.10 List of signers
 
@@ -898,7 +902,9 @@ Strength is ordered single, corroborated, mechanical. Bands are ordered low, mod
 
 ### B.3 Order of evaluation
 
-For one request the gate works in this order:
+The gate reads the policy before it reads a request: the catalog, the defaults with their locks and the list of signers. When one of them cannot be read, the gate refuses every request with `policy_unreadable`. That refusal comes before step 1 and whether the pause switch is on or off, so such a request is neither validated nor advised on.
+
+For one request the gate then works in this order:
 
 1. Request invalid, action type absent from the catalog, a target whose type prefix is not the action type's target, an argument the action type does not declare, a declared argument that is missing, or an argument whose value is not of its declared type: refuse. This step reads the request and the catalog and nothing else.
 2. Pause switch on, or unreadable: the gate stops here. The level is A0 and the outcome is advise. The decision carries no computed values and no raising rule, and it names the pause switch as what lowered the level.
@@ -922,7 +928,7 @@ When approvals from as many approvers as the asking decision needs have come in 
 
 The terms of an action come from one place each, whichever rule gave the level: the lease, the rate limit and the fallback from the action type, and the approvers and the deadline from the defaults for the computed band.
 
-A refusal carries no computed values and no raising or lowering rule, at whichever step it comes, and it names its cause in `refusal`: `invalid_request` or `unknown_action_type` at step 1, `facts` at step 3, `precondition` at step 4, `policy_unreadable` when the catalog, the defaults, the locks or the list of signers cannot be read, `ledger` when the ledger cannot be written, and `error` for an error the gate cannot tie to one rule.
+A refusal carries no computed values and no raising or lowering rule, at whichever step it comes, and it names its cause in `refusal`: `unknown_action_type` at step 1 for a well-formed request whose action type the catalog does not hold, `invalid_request` for every other cause at step 1, `facts` at step 3, `precondition` at step 4, `policy_unreadable` before step 1, when the catalog, the defaults, the locks or the list of signers cannot be read, `ledger` when the ledger cannot be written, and `error` for an error the gate cannot tie to one rule.
 
 ### B.4 Hashes and signatures
 
@@ -930,7 +936,7 @@ A document's canonical form is the document as JSON, serialized under RFC 8785, 
 
 Action types, finding classes, grants, properties, the defaults with their locks, the list of signers and lifts are signed. A signature is an OpenSSH signature with the namespace `adf`, made over the bytes of the canonical form and kept in its armored text form. Each entry in `signatures` names the signer and holds one signature. The gate verifies it against the key the list of signers gives for that person.
 
-A document takes effect when it carries as many valid signatures as the defaults in force ask for, which is one as shipped. The signatures come from different people whose keys may sign rules. A new version of the defaults or of the list of signers is checked the same way, against the list and the number in force before it. The first list of signers is the one the installer writes. It holds the key of the person installing and carries that person's signature, which the gate verifies against the key in the list itself. Until a defaults document is in force, the number of signatures a document needs is one. The signers keep their private keys, and the ADF holds none of them. The gate ignores a document whose signatures do not verify, and the version in force before it stays in force.
+A document takes effect when it carries as many valid signatures as the defaults in force ask for, which is one as shipped. The signatures come from different people whose keys may sign rules. For a grant, each of them is also a person the grant names in `signers`. A new version of the defaults or of the list of signers is checked the same way, against the list and the number in force before it. The first list of signers is the one the installer writes. It holds the key of the person installing and carries that person's signature, which the gate verifies against the key in the list itself. Until a defaults document is in force, the number of signatures a document needs is one. The signers keep their private keys, and the ADF holds none of them. The gate ignores a document whose signatures do not verify, and the version in force before it stays in force.
 
 An approval is signed the same way, in its `signature` field, by an approver the defaults name whose key may sign approvals.
 
@@ -960,7 +966,7 @@ Identifiers are lowercase letters, digits, `.`, `-` and `_`. One that names a th
 | Input | Outcome |
 |---|---|
 | Pause switch | Treated as on. The decision records the error |
-| Catalog, defaults, locks or the list of signers | Refuse every request |
+| Catalog, defaults, locks or the list of signers | Refuse every request, before step 1 of Appendix B.3 and with the pause switch on or off |
 | A grant | That grant is ignored |
 | A new version of a document that does not verify or fails the lock checks | It does not take effect, and the version in force stays |
 | A document that uses a field the implementation does not support | Treated as unreadable, by its kind |
@@ -977,7 +983,7 @@ Identifiers are lowercase letters, digits, `.`, `-` and `_`. One that names a th
 | An asset record with a fact named like a field, or with two facts of one name | The record does not conform. Refuse a request whose facts come from it |
 | An error while evaluating a rule | A lock or a protection counts as applying. A grant counts as absent. The decision records the error |
 | An error the gate cannot tie to one rule | Refuse the request |
-| The policy, so that no digest can be computed | The decision carries no digest and says why |
+| The policy, so that no digest can be computed | The decision's digest is null, and its `refusal` is `policy_unreadable` |
 
 ## Appendix C. Conformance
 
