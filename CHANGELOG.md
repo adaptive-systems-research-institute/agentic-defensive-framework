@@ -2,6 +2,18 @@
 
 Changes to the specification, newest first. Documents written to a version carry it in their `spec` field, as `adf/0.1`.
 
+## 0.1.1, 14 December 2026
+
+Clarifications to 0.1.0. No document format changes, and the vectors and known answers of 0.1.0 stand as published. Documents carry `adf/0.1`.
+
+- **A grant's signers.** Only a signature from a person the grant names in `signers` counts toward it. A grant that names fewer signers than the number of signatures the defaults ask for stays proposed, and adding a person takes a new grant under a new identifier.
+- **Unreadable policy.** The gate reads the catalog, the defaults with their locks and the list of signers before it reads a request. When one cannot be read it refuses with `policy_unreadable`, before step 1 and with the pause switch on or off.
+- **The request in the ledger.** The decision repeats the request's action type, target, arguments, findings and requester, and its request hash binds the first four. No record holds the request document beside it. The request's `requested` is the requester's own time: the gate checks that it is a time, and no decision or record repeats it. The records hold the findings by identifier.
+- **An end that leaves a change.** The state the ADF left is every attribute the action changed, at the value the action gave it. Any other value at expiry is a change, whoever or whatever made it, and it stands: no undo runs and the action is in force no longer. In that `ended` record, with `result: left`, `verified` is `true`: the ADF read the target and found the change. The field says nothing about whether the action's effect remains. When the target's state cannot be read at expiry, the undo does not run and the record says `failed` and `unverifiable`.
+- **Verified.** `unverifiable` covers a condition that could not be evaluated as well as an action type that states a reason in place of a condition. An end is checked with the condition of the action type that undoes the action.
+- **Refusal codes.** `unknown_action_type` is for a well-formed request whose action type the catalog does not hold, and `invalid_request` for every other cause at step 1.
+- **Conformance.** Two vectors and one known answer are added, for 49 vectors and twelve known-answer hashes: an unreadable defaults document with the pause switch on, the same with an invalid request, and an `ended` record that left a change made in the meantime. A vector writes `defaults: unreadable` for defaults the gate cannot read, and its list of signers and ledger count as readable and writable.
+
 ## 0.1.0, 14 December 2026
 
 The first release. Its rules, formats and conformance files are those of the third draft, in the entry below. Documents carry `adf/0.1`.
