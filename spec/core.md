@@ -130,7 +130,7 @@ The gate computes a strength for each request from the findings the request cite
 
 Running a check again is work for the sensing plane. The gate asks for the check on the finding's subject and gets one of three answers: it holds, it does not hold, or no answer. Only the first gives mechanical strength.
 
-Two sources share an upstream when the map shows one feeding the other, or a third source feeding both, directly or through other sources. What feeds a source is what the map records as its dependencies (Appendix A.5). A source the map does not hold, whether a finding names it or another source's record does, counts as sharing an upstream with every other source. So does a source whose record is past its freshness limit, because what feeds it is then unknown.
+Two sources share an upstream when the map shows one feeding the other, or a third source feeding both, directly or through other sources. What feeds a source is what the map records as its dependencies (Appendix A.5). A source the map does not hold counts as sharing an upstream with every other source, and so does a source whose record is past its freshness limit, because what feeds it is then unknown. The rule holds wherever such a source appears, named by a finding or reached through the record of a source a finding names. A finding that rests on one, directly or through what feeds its sources, corroborates no other finding.
 
 ## 7. Defensive actions
 
@@ -214,7 +214,7 @@ The gate applies these rules in order and takes the first that matches. The thre
 
 | Order | Band | The request matches when any of these holds |
 |---|---|---|
-| 1 | High | The action changes state, and any of these holds. The residue includes a notice outside the organization. Something of criticality 3 is within reach, or reach is unknown. Undo needs coordination. Restore is none and the action destroys value. Reach is wide |
+| 1 | High | The action changes state, and any of these holds. The residue includes a notice sent outside the organization, the value `outside_notice`, and no other residue value meets this test. Something of criticality 3 is within reach, or reach is unknown. Undo needs coordination. Restore is none and the action destroys value. Reach is wide |
 | 2 | Low | The action changes no state. Or restore is exact, undo is automatic, the disruption is none, an outside party, or one person or process, reach is small, nothing within reach is above criticality 1, and the action type's lease is short. Or the action destroys nothing of value, the strength is mechanical, and nothing within reach is above criticality 1 |
 | 3 | Moderate | Everything else |
 
@@ -261,7 +261,7 @@ Leaving an action to approval is one of the answers the owners can give, and it 
 | A2, act on a lease | Carry out an action that changes no state, or one whose type declares a lease, notify, and end it at expiry unless a person confirms |
 | A3, act and hold | Also carry out an action whose type declares no lease, which stays in force until a person or a verified condition ends it |
 
-Autonomy is set for each action type in each scope. An ADF has no single autonomy level.
+Autonomy is set for each action type in each scope. An ADF has no single autonomy level. An action allowed at A3 whose type declares a lease still carries it (section 8.4).
 
 The CETaS paper, a study with 31 participants, asked practitioners what autonomy they would accept for each D3FEND tactic, on the UK Ministry of Defence's five-level scale. They accepted the most for detection, put isolation and deception mostly at conditional autonomy, and kept eviction mostly at pre-set tasks an operator starts. The defaults in section 8.3 produce the same order for a stated reason: eviction and restoration hold most of the high-regret actions.
 
@@ -332,7 +332,7 @@ Above the low band, a grant applies only to a request whose strength is corrobor
 
 Six further rules apply to every decision:
 
-- **Approvals bind to the request.** An approval names the decision that asked for it, and through that decision one action type with one set of arguments on one target. When the approvals that decision needs are in, the gate works through the same request once more, with the policy and the facts as they are then (Appendix B.3). The action runs at A1 if the level is still A1 or above and the approvals meet the terms the defaults then give for the band then computed. An approval counts on that one pass, whatever its outcome, and one execution consumes it.
+- **Approvals bind to the request.** An approval names the decision that asked for it, and through that decision one action type with one set of arguments on one target. When the approvals that decision needs are in, the gate works through the same request once more, with the policy and the facts as they are then (Appendix B.3). The action runs at A1 if the level is still A1 or above and the approvals meet the terms the defaults then give for the band then computed. An approval serves that one pass and no other. A pass that ends in advice or a refusal ends the request, and one execution consumes an allow.
 - **Agents do not approve.** An approval is a person's decision, signed with a key the ADF does not hold. No agent and no ADF component can approve a request. A person who asked for an action may approve it.
 - **The decision is checked again at execution.** Grants, rate limits, locks, restrictions and the pause switch are read when the action runs as well as when it was requested.
 - **Unreadable means stricter.** When the gate cannot read an input (the map, a grant, a rate-limit count, the pause switch), it takes the more cautious outcome.
@@ -511,7 +511,7 @@ signatures:
   - {signer: person:owner, signature: "-----BEGIN SSH SIGNATURE----- ..."}
 ```
 
-An argument's value follows its declared type: an asset is an identifier with a type prefix, an address is written with `ip_address:`, a count is a whole number of zero or more, and a duration is written as Appendix B.5 writes one.
+An argument's value follows its declared type: an asset is an identifier with a type prefix, whichever prefix, an address is written with `ip_address:`, a count is a whole number of zero or more, and a duration is written as Appendix B.5 writes one.
 
 ### A.2 Grant
 
@@ -609,15 +609,15 @@ requested_by: agent:responder-1
 decided: 2026-12-08T14:40:00Z
 shadow: false                # true when the gate records the decision and nothing may be carried out
 computed:                    # null for refuse, and when the pause switch stopped the gate
-  target: host:ws-0412       # the asset the target resolves to, or null
+  target: host:ws-0412       # the asset the target resolves to; null when the map cannot resolve it, and for an address in no asset
   strength: corroborated
   reach: {count: 1, highest_criticality: 1}   # {count: unknown, highest_criticality: 3} when reach is unknown
   reversibility: {restore: exact, persistence: until_undone, undo_effort: automatic, undo_window: none, residue: []}
-                             # restore as computed; the loss while in force stays on the action type
+                             # restore as computed, the rest as the action type declares it, none for an undo window with no limit; the loss while in force stays on the action type
   disruption: one            # the graded value, section 7.4
   destroys_value: false
   band: moderate
-raised_by:                   # the default cell, always, and every grant that applies, each with the level it gives
+raised_by:                   # the default cell and every grant that applies, each with the level it gives; empty when the gate stopped before step 5
   - {grant: isolate-workstations, level: A2}
   - {default: moderate.corroborated, level: A2}
 lowered_by: []               # every lowering rule that applies, with the highest level it leaves:
@@ -637,8 +637,8 @@ outcome: allow               # allow | require_approval | advise | refuse
 autonomy: A2                 # null for refuse
 refusal: null                # for refuse: invalid_request | unknown_action_type | facts | precondition | policy_unreadable | ledger | error
 lease: 1h                    # the action type's lease, counted from execution, for allow and require_approval; null for advise and refuse, and when the type declares no lease
-approval: null               # for require_approval: {approvers, needed, deadline, expires}
-approvals: []                # for an allow that rests on approvals: the hash of each approval that counted
+approval: null               # for require_approval: {approvers, needed, deadline, expires}, the terms the defaults give for the band, with expires the time decided plus the deadline
+approvals: []                # for an allow that rests on approvals: the hash of each approval that counted; empty on every other decision
 valid_until: 2026-12-08T14:45:00Z   # for allow: the actuator refuses the decision from this time
 policy_digest: sha256:0d77...a1c3     # the signed documents and restrictions in force, Appendix B.4
 compiled_digest: sha256:b3e0...5f12   # the compiled policy set, where the gate compiles one
@@ -901,7 +901,7 @@ Strength is ordered single, corroborated, mechanical. Bands are ordered low, mod
 For one request the gate works in this order:
 
 1. Request invalid, action type absent from the catalog, a target whose type prefix is not the action type's target, an argument the action type does not declare, a declared argument that is missing, or an argument whose value is not of its declared type: refuse. This step reads the request and the catalog and nothing else.
-2. Pause switch on, or unreadable: the gate stops here. The level is A0 and the outcome is advise. The decision carries no computed values and names the pause switch as what lowered the level.
+2. Pause switch on, or unreadable: the gate stops here. The level is A0 and the outcome is advise. The decision carries no computed values and no raising rule, and it names the pause switch as what lowered the level.
 3. Facts. Resolve the target and build the facts for the target, the requester and the request: the strength, the reach, the reversibility profile and the band the gate computed, and the count it keeps for the action type's rate limit. Check them against the schema: each value has the type Appendix A gives and lies within its scale (B.2, B.5). Facts that do not conform: refuse. An asset an argument names that the map does not hold or cannot give: refuse. Any other value the gate cannot read is no failure of the schema, and Appendix B.6 says how each is treated.
 4. Preconditions. One that is false or cannot be read: refuse.
 5. What raises. Each of these gives a level and every level below it:
@@ -918,11 +918,11 @@ For one request the gate works in this order:
 
 Grants only raise, and whatever lowers overrides every grant. The order in which grants are read therefore does not matter, and no grant is more specific than another. The decision names the default cell, every grant that applies and every lowering rule that applies, whether or not it settled the level. It names the default cell even when the cell gives A0.
 
-When the approvals a request needs are in, the gate works through the same order once more, with the policy and the facts as they are then. An approval counts on this pass when it approves, names the decision that asked, and comes from an approver the defaults now name for the band now computed. With a level of A1 or above and approvals counting from as many approvers as those terms need, the gate allows the action at A1, and the decision names the approvals that counted. In every other case step 8 decides the pass as it decides any request: at A1 the gate asks again under the terms now in force, as a new decision with its own deadline, and no approval of the earlier decision counts toward it.
+When approvals from as many approvers as the asking decision needs have come in before its deadline, the gate works through the same order once more, with the policy and the facts as they are then. An approval counts on this pass when it approves, names the decision that asked and carries that decision's request hash, was given before that decision's deadline, verifies (B.4), and comes from an approver the defaults now name for the band now computed. With a level of A1 or above and approvals counting from as many approvers as those terms need, the gate allows the action at A1, and the decision names the approvals that counted. In every other case step 8 decides the pass as it decides any request: at A1 the gate asks again under the terms now in force, as a new decision with its own deadline, and no approval of the earlier decision counts toward it.
 
 The terms of an action come from one place each, whichever rule gave the level: the lease, the rate limit and the fallback from the action type, and the approvers and the deadline from the defaults for the computed band.
 
-A refusal carries no computed values, at whichever step it comes, and it names its cause: `invalid_request` or `unknown_action_type` at step 1, `facts` at step 3, `precondition` at step 4, `policy_unreadable` when the catalog, the defaults, the locks or the list of signers cannot be read, `ledger` when the ledger cannot be written, and `error` for an error the gate cannot tie to one rule.
+A refusal carries no computed values and no raising or lowering rule, at whichever step it comes, and it names its cause in `refusal`: `invalid_request` or `unknown_action_type` at step 1, `facts` at step 3, `precondition` at step 4, `policy_unreadable` when the catalog, the defaults, the locks or the list of signers cannot be read, `ledger` when the ledger cannot be written, and `error` for an error the gate cannot tie to one rule.
 
 ### B.4 Hashes and signatures
 
@@ -953,7 +953,7 @@ A compiled policy set carries no signature. The gate derives it from the signed 
 
 Times are RFC 3339 in UTC, to the second, such as `2026-12-12T14:31:07Z`. A time marks an instant. A grant is in force before its `expires` and expired from it, a request has expired from its deadline, and a decision is refused from its `valid_until`. Durations are a whole number and a unit: `s`, `m`, `h` or `d`.
 
-Identifiers are lowercase letters, digits, `.`, `-` and `_`. One that names a thing in the estate, a person, a producer or a property as the subject of a finding carries a type prefix and a colon: `host:ws-0412`, `person:owner`, `rule:failed-logins-threshold`, `property:no-shared-agent-credentials`. An address is written with the prefix `ip_address:` and the address in its usual text form, IPv4 in dotted form or IPv6 as RFC 5952 writes it, so the part after the prefix may itself hold colons. A hash is written `sha256:` and its digits.
+Identifiers are lowercase letters, digits, `.`, `-` and `_`. One that names a thing in the estate, a person, a producer or a property as the subject of a finding carries a type prefix and a colon: `host:ws-0412`, `person:owner`, `rule:failed-logins-threshold`, `property:no-shared-agent-credentials`. The prefix is part of the name. The gate reads one thing from it, the match that step 1 of B.3 makes between a target's prefix and its action type's target, and an asset's type is the `type` field of its record. An address is written with the prefix `ip_address:` and the address in its usual text form, IPv4 in dotted form or IPv6 as RFC 5952 writes it, so the part after the prefix may itself hold colons. A hash is written `sha256:` and its digits.
 
 ### B.6 When an input cannot be read
 
@@ -981,11 +981,11 @@ Identifiers are lowercase letters, digits, `.`, `-` and `_`. One that names a th
 
 ## Appendix C. Conformance
 
-An implementation of the gate conforms when it returns the expected decision for every core test vector published with this specification. A vector is a catalog, defaults, grants, an estate snapshot, the state the gate keeps, one request and the decision expected. The state is the pause switch, the rate-limit counts, the answers to the checks the gate had run again, the time and, for a request the gate works through once more, the approvals in hand. Each grant in a vector carries the state the gate last recorded for it. An implementation may evaluate the documents with any engine that passes the vectors.
+An implementation of the gate conforms when it returns the expected decision for every core test vector published with this specification. A vector is a catalog with its finding classes, defaults, grants, an estate snapshot, the findings the request cites, the state the gate keeps, one request and the decision expected. The state is the pause switch, the rate-limit counts, the answers to the checks the gate had run again, the time and, for a request the gate works through once more, the approvals in hand. Each grant in a vector carries the state the gate last recorded for it. An implementation may evaluate the documents with any engine that passes the vectors.
 
 The core vectors use only this document, and a gate MUST pass them with every Later item absent. Each item an implementation supports adds vectors of its own, and supporting an item MUST NOT change the decision of any core vector.
 
-The vectors come from the examples in this document and the worked cases in the authority model, and the [conformance folder](conformance/) holds them. The shipped policies of the five projects in the existing-systems document, translated into these formats, are to follow.
+The vectors come from the examples in this document and the worked cases in the authority model, and the [conformance folder](conformance/) holds them, with a README that defines a vector's format key by key. The shipped policies of the five projects in the existing-systems document, translated into these formats, are to follow.
 
 ### Lock checks
 

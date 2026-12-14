@@ -10,7 +10,8 @@ Answers to the questions that the implementation plan left open after draft 2. D
 - **Approvals.** When the approvals are in, the gate works through the request once more and checks them against the terms the defaults then give for the band then computed. Approvals that do not meet those terms carry nothing, and the gate asks again.
 - **Arguments.** A request carries every argument its action type declares, each of the declared type, and a count is zero or more. Step 1 reads the request and the catalog only. An asset an argument names is resolved at step 3, after the pause switch.
 - **Fallbacks.** A fallback request carries the same target, the same findings and the expired request's value for each argument the fallback declares. A fallback's type has the same target type and declares no argument the first type lacks.
-- **Strength.** A source whose record is past its freshness limit shares an upstream with every other source.
+- **Strength.** A source whose record is past its freshness limit shares an upstream with every other source, and so does every source it feeds.
+- **Regret band.** Of the residue values, only `outside_notice` meets the first high-band test.
 - **Findings about a property.** The finding raised when a property's assets could not be listed has the property as its subject, written `property:` and its identifier. The gate resolves no such subject, and the finding counts toward no request.
 - **Estate map.** A fact never carries the name of a field, and no two facts on one asset share a name. A record that breaks either rule does not conform.
 - **Grants.** An identifier belongs to the content first submitted under it with a valid signature. The same content submitted again adds signatures, and other content under that identifier is refused. An unsigned grant reserves nothing.

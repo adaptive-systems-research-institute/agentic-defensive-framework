@@ -31,7 +31,7 @@ A vector is one YAML file. Its parts are documents in the formats of the core's 
 
 A gate passes a vector when its decision equals `expected` in every field `expected` carries, and a field the decision leaves out compares as null. The decision's identifier, the request hash, the digests, the time decided and the reasons are outside the comparison. The lists `raised_by`, `lowered_by`, `errors` and `approvals` compare as sets. For a refusal the comparison covers `outcome`, `autonomy` and `refusal`.
 
-A vector with approvals in its state is the second pass over a request. The decision that asked is not in the vector. The state gives its hash, and each approval's `request_hash` is the hash of the vector's request.
+A vector with approvals in its state is the second pass over a request. The decision that asked is not in the vector. The state gives its hash, and each approval's `request_hash` is the hash of the vector's request. The approvals in the state are those presented to the pass, and a vector may present one that does not count. An approval in a vector counts as signed with a key that may sign approvals and as given before the deadline of the decision that asked.
 
 The documents in a vector carry no signatures and count as validly signed. That holds in a conformance run only, and a gate in use verifies every document.
 
