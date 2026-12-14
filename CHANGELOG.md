@@ -2,6 +2,10 @@
 
 Changes to the specification, newest first. Documents written to a version carry it in their `spec` field, as `adf/0.1`.
 
+## 0.1.0, 14 December 2026
+
+The first release. Its rules, formats and conformance files are those of the third draft, in the entry below. Documents carry `adf/0.1`.
+
 ## 0.1.0-draft.3, 14 December 2026
 
 Answers to the questions that the implementation plan left open after draft 2. Documents still carry `adf/0.1`.

@@ -1,6 +1,6 @@
 # Agentic Defensive Framework: reference specification, Later
 
-Version 0.1 (draft 3), 14 December 2026
+Version 0.1.0, 14 December 2026
 
 The [core](core.md) is complete without this document. A gate that implements the core passes the core conformance vectors with none of these items present, and an implementation states which items it supports. Section and appendix numbers below refer to the core.
 

@@ -1,8 +1,8 @@
 # Agentic Defensive Framework: reference specification, core
 
-Version 0.1 (draft 3), 14 December 2026
+Version 0.1.0, 14 December 2026
 
-This is a design draft. No implementation exists yet, and version 0.2 will record what building one changes. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
+This is the first release. No implementation exists yet, and version 0.2 will record what building one changes. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
 
 The specification has two parts. This document is the core: what an ADF needs to ban a brute-force source, revoke a leaked credential, isolate a workstation, isolate a critical host and rebuild a host under its owner's authority, with a pause switch and a rate limit as brakes. [Later](later.md) holds twelve additions. Each builds on the core and changes none of it, and an implementation of the core is complete without them.
 
@@ -311,7 +311,7 @@ Making the ADF more cautious and making it less cautious need different authorit
 
 The gate decides on the signed documents in force together with the restrictions in force.
 
-Four of the five existing projects read for this draft enforce this asymmetry in some form.
+Four of the five existing projects read for this specification enforce this asymmetry in some form.
 
 ### 8.7 The gate
 
@@ -465,7 +465,7 @@ The projects in the last three rows were assessed from their documentation and s
 
 ## Appendix A. Document formats
 
-The formats are YAML 1.2 with its core schema. A document uses maps, lists, strings, integers, booleans and null, with no floating-point numbers, anchors, tags or repeated keys. Times and durations are strings (Appendix B.5). The examples show every field a core document of that kind may carry, and the Later part lists the fields its items add. Values are illustrations, and a hash, a key or a signature cut short with `...` stands for the full value. Every document carries `kind` and `spec`. The `spec` field names the version of the specification as `adf/0.1`, and every draft of version 0.1 uses that value. Conditions in `scope`, `protected`, `preconditions`, `verification` and `check` are written in the syntax Appendix B.1 defines.
+The formats are YAML 1.2 with its core schema. A document uses maps, lists, strings, integers, booleans and null, with no floating-point numbers, anchors, tags or repeated keys. Times and durations are strings (Appendix B.5). The examples show every field a core document of that kind may carry, and the Later part lists the fields its items add. Values are illustrations, and a hash, a key or a signature cut short with `...` stands for the full value. Every document carries `kind` and `spec`. The `spec` field names the version of the specification as `adf/0.1`, and every release of version 0.1 uses that value. Conditions in `scope`, `protected`, `preconditions`, `verification` and `check` are written in the syntax Appendix B.1 defines.
 
 Action types, finding classes, grants, properties, the defaults and the list of signers are signed documents, and each carries `signatures` (Appendix B.4). Each except a grant also carries `replaces`: the hash of the version it takes the place of, or null for the first. The gate accepts a new version only when `replaces` names the version in force, so an earlier version cannot be brought back. A grant is never replaced. A signer revokes it and signs another under a new identifier, and the gate refuses a grant that puts other content under an identifier it holds (section 8.1).
 
