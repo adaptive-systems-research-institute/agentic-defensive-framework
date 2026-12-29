@@ -2,7 +2,7 @@
 
 Changes to the specification, newest first. Documents written to a version carry it in their `spec` field, as `adf/0.1`.
 
-## 0.2.0-draft.1, 29 December 2026
+## 0.2.0, 30 December 2026
 
 Changes that building the first implementation called for. They shorten the way from installation to a working defender and leave the gate as it is. No document format changes, the vectors and known answers of 0.1.1 stand, and documents carry `adf/0.1`.
 

@@ -1,8 +1,8 @@
 # Agentic Defensive Framework: reference specification, core
 
-Version 0.2.0-draft.1, 29 December 2026
+Version 0.2.0, 30 December 2026
 
-This is a draft of version 0.2, which records what building the first implementation changes. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
+This version records what building the first implementation has changed so far. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
 
 The specification has two parts. This document is the core: what an ADF needs to ban a brute-force source, revoke a leaked credential, isolate a workstation, isolate a critical host and rebuild a host under its owner's authority, with a pause switch and a rate limit as brakes. [Later](later.md) holds twelve additions. Each builds on the core and changes none of it, and an implementation of the core is complete without them.
 

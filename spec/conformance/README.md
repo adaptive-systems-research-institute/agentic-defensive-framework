@@ -4,7 +4,7 @@ A gate conforms to the specification when it returns the expected decision for e
 
 ## Status
 
-Version 0.1.1 published 49 vectors in [core/](core/) and twelve known-answer hashes in [hashes.yaml](hashes.yaml), and version 0.2.0-draft.1 changes none of them. The implementation in development passes them. The cases in the last table on this page have no vector yet, because each needs signed documents, more than one request or an action carried out.
+Version 0.1.1 published 49 vectors in [core/](core/) and twelve known-answer hashes in [hashes.yaml](hashes.yaml), and version 0.2.0 changes none of them. The implementation in development passes them. The cases in the last table on this page have no vector yet, because each needs signed documents, more than one request or an action carried out.
 
 ## Layout
 
