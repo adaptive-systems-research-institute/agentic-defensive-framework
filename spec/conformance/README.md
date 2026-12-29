@@ -124,3 +124,12 @@ The documents in a vector carry no signatures and count as validly signed. A vec
 | A lease expires and the target's state cannot be read | The undo does not run. The `ended` record says `result: failed` and `verified: unverifiable`, and the action counts as still in force |
 | A restriction pauses a grant, and a signer lifts it | The grant gives nothing while paused and applies again once lifted |
 | A paused grant reaches its expiry | The grant and the restriction that paused it leave the policy digest at that instant |
+| The person declines the installer's policy, a signature fails, or the defaults ask for more signatures | A new installation changes nothing in the estate and places no decoy. An existing one keeps the policy it had |
+| An interrupted installation runs again | Only the documents shown and confirmed take effect, each with one `activated` record |
+| A person ends an action directly while the pause switch is on | The undo runs once, on that action alone. The `undone` record names the person and carries no undo decision |
+| An agent asks for the same undo while the pause switch is on | Advise |
+| A person ends an action directly after something else changed what the action had set | The change stands, and the person is told |
+| A direct undo fails, or its effect cannot be verified | The action counts as still in force, and the person is told |
+| A host restarts and an action's effect is gone | The `undone` record names no person. The effect comes back only under a new decision |
+| A change goes to several systems one at a time | It is staged like one sent to all of them at once |
+| An action that destroys value and cannot be restored, on a mechanical finding whose class the action type does not list as an exception | Require approval in the shipped defaults |
