@@ -1,6 +1,6 @@
 # Agentic Defensive Framework: reference specification, Later
 
-Version 0.1.1, 14 December 2026
+Version 0.2.0, 30 December 2026
 
 The [core](core.md) is complete without this document. A gate that implements the core passes the core conformance vectors with none of these items present, and an implementation states which items it supports. Section and appendix numbers below refer to the core.
 
@@ -189,7 +189,7 @@ An ADF MAY place decoy assets, credentials that report their own use, and text w
 1. Decoys exist only on systems the organization owns. A system it operates and does not own takes none.
 2. Nothing the ADF places may run on, connect into or alter a system the organization does not own. Content that stalls, misleads or exposes an intruding agent on the defender's own systems is in scope. Content that makes the intruder's agent run commands on the intruder's machine is out of scope, although published research has demonstrated it. The US Department of Justice draws the line at computers an organization does not own or operate, and the legal reading that favors decoys on one's own systems has not been tested in court. An organization SHOULD take legal advice before deploying content aimed at intruding agents.
 3. Every decoy is registered in the estate map, so the organization's own agents and tools can recognize and skip it.
-4. Placing and removing a decoy are action types like any other, declared and recorded. Placing declares a lease, and the decoy is removed at expiry unless a person confirms it. Removing declares none, and the ADF does not put back a decoy that was removed.
+4. Placing and removing a decoy are action types like any other, declared and recorded. Placing declares a lease, and the decoy is removed at expiry unless a person confirms it. Removing declares none, and the ADF does not put back a decoy that was removed. A decoy that the installer places under the owner's confirmation (core, section 12) is the owner's own act. It needs no request and no lease, and it stays until the owner removes it.
 5. Decoys sit on the paths an intruder must take. A 2026 study found that an attacking agent ignored every decoy it did not need, and that one of the defender's own agents took the bait.
 
 ## L12. Finding classes

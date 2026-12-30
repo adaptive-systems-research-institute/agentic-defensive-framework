@@ -1,8 +1,8 @@
 # Agentic Defensive Framework: reference specification, core
 
-Version 0.1.1, 14 December 2026
+Version 0.2.0, 30 December 2026
 
-No implementation exists yet, and version 0.2 will record what building one changes. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
+This version records what building the first implementation has changed so far. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
 
 The specification has two parts. This document is the core: what an ADF needs to ban a brute-force source, revoke a leaked credential, isolate a workstation, isolate a critical host and rebuild a host under its owner's authority, with a pause switch and a rate limit as brakes. [Later](later.md) holds twelve additions. Each builds on the core and changes none of it, and an implementation of the core is complete without them.
 
@@ -179,7 +179,7 @@ Four rules apply:
 1. **Preparation changes the profile.** A verified snapshot before a configuration change, or a verified forensic image before a rebuild, improves the restore value. The action type names the fact that confirms each preparation and the restore value it gives, and the gate MUST confirm the preparation by reading that fact. A preparation only improves: the gate takes the best restore value among the declared one and those of the preparations it confirmed. A fact it cannot read confirms nothing and is no error.
 2. **An untested undo counts for less.** An undo counts as exercised on a target when the action type lists the target's asset type as tested, or `ip_address` for an address that belongs to no asset. For any other target, and for one whose type the map cannot give, the gate MUST treat restore as one step worse: exact becomes partial, partial becomes none, and none stays none. The gate applies preparation first and this rule second.
 3. **Undo expires.** Snapshots age out and soft-deleted items are purged. The evidence record carries the undo window, and the ADF MUST ask a person to confirm or undo the action while at least the approval deadline for the action's regret band remains before the window closes. When the window is shorter than that deadline, the ADF asks as it carries the action out.
-4. **An undo is an action.** The action type that undoes another is declared in the catalog and graded on its own profile. It can carry more regret than the action it reverses: re-enabling an account hands access back, and releasing a host reconnects it. A request to undo is decided like any other request. The one exception is the end of an action at its lease's expiry, which the decision that allowed the action already covers (section 8.4).
+4. **An undo is an action.** The action type that undoes another is declared in the catalog and graded on its own profile. It can carry more regret than the action it reverses: re-enabling an account hands access back, and releasing a host reconnects it. A request to undo is decided like any other request. Two ends of an action are not requests: the end at its lease's expiry, which the decision that allowed the action already covers, and an end that a person carries out directly (section 8.4).
 
 An undo is strongest when it is produced with the action. Shirudo's build step generates and signs the unload directive together with the mitigation it removes, and unloading checks that the two match.
 
@@ -219,6 +219,8 @@ The gate applies these rules in order and takes the first that matches. The thre
 | 3 | Moderate | Everything else |
 
 An action type with no lease is graded as staying in force indefinitely, so the second low-band test never applies to it. An action whose disruption is declared as one person is graded as disrupting a service when the target has dependents in the estate map, or the map cannot say. Any other declared disruption stands, and the decision carries the graded value. Restore is the value after preparation and after the rule for an untested undo (section 7.2). An action destroys value when its type says so, unless a finding that counts (section 6) belongs to a class the type lists as an exception.
+
+An exception covers everything the action destroys, and the gate cannot test whether it should. A signer lists a class only when its findings show that all of it is worthless, or when the owner accepts losing the rest, and `loss_while_in_force` then says what that is. A leaked credential is worthless in itself. An attempt with a decoy login condemns the intruder's session and says nothing about other people's sessions from the same address.
 
 An organization MAY redraw the band boundaries. The boundaries in force MUST be recorded with the grants.
 
@@ -291,7 +293,11 @@ An organization MAY lock a cell, a band, an action type or a scope, so that no g
 
 An action type declares its lease, and every action of that type carries it, however the action came to run: allowed at A2 or A3, or approved at A1. The lease runs from the moment the action is carried out. At expiry the action ends in the way its action type declares, and the evidence ledger records it. A person can confirm the action, which keeps it in force with no expiry, extend the lease by a stated time, or end it early. An action whose type declares no lease stays in force until a person or a verified condition ends it.
 
-The end at expiry belongs to the action. The decision that allowed the action covers it, so it needs no approval and no decision of its own, it runs while the pause switch is on, and it is not counted against a rate limit. An undo requested at any other time is a request like any other (section 7.2).
+The end at expiry belongs to the action. The decision that allowed the action covers it, so it needs no approval and no decision of its own, it runs while the pause switch is on, and it is not counted against a rate limit.
+
+A person the owner has given control of the ADF MAY end an action early by acting directly. The ADF takes this only through a channel that no agent can use, and the channel establishes who the person is. Where one owner runs the ADF on one host, administrator access to that host is enough. A direct end is not a request: the gate makes no decision, the pause switch does not stop it, and it is not counted against a rate limit. It covers one recorded action in force and runs only the undo that the action's type declares, on the same target. Anything wider is a request, whoever asks. The ADF undoes only its own change. When the target no longer holds the state the ADF left it in, it changes nothing and tells the person. The `undone` record names the person and carries no undo decision (Appendix A.9). When the undo fails, or its effect cannot be verified or recorded, the action still counts as in force and the ADF tells the person. An undo that an agent asks for before expiry is a request like any other (section 7.2).
+
+An effect can also vanish by itself, as when a host restarts. The ADF records an `undone` that names no person once it has read the target and found the effect gone. Putting the effect back is a new request.
 
 At expiry the undo runs only if the target is still in the state the ADF left it in: every attribute the action changed, which its record lists under `state_before`, still holds the value the action gave it. Any other value is a change made in the meantime, and it stands, whether a person made it or something else did, because the ADF sees only that the state differs. No undo runs, the record of the end says that the ADF left the target as it found it, and for the ADF the action has ended: it is in force no longer, and no notice is required. A person who wants an action kept as the ADF made it confirms it before the lease ends. When the ADF cannot read the target's state at expiry, the undo does not run either, and the end has failed. When the end fails or its effect cannot be verified, the ADF records that, treats the action as still in force and notifies the approvers the defaults name for the action's regret band.
 
@@ -368,7 +374,7 @@ The first three follow a principle from a 2025 paper on securing LLM agents: onc
 5. **The ADF cannot change its own rules.** Grants, the defaults with their locks, the action catalog, the properties and the list of signers take effect only under a signature from a key the ADF does not hold, and so does the lifting of a restriction. That key is the protection. A person keeps it, and no agent or ADF component can use it.
 6. **A copy can leave the ADF.** The owner MAY name a destination that no action in the catalog can reach, and the ADF then sends a copy of every evidence record there as it is written. The destination is a setting in the defaults document (Appendix A.3).
 7. **Stopping is safe.** Revoking the ADF's access leaves the estate running. Each action in force then follows its declared on-failure behavior.
-8. **Changes to the ADF are staged.** A new version runs in shadow mode, where it records what it would have done and carries nothing out, on a small scope before it runs everywhere. The same holds for anything the ADF pushes to many systems at once, such as a detection rule. CrowdStrike's outage of July 2024 and Cloudflare's of July 2019 both began with detection content sent everywhere in one step.
+8. **Changes that reach many systems are staged.** A change that would reach more than one system at once, such as a new version of the ADF or a detection rule, runs in shadow mode on a small scope before it runs everywhere. The whole rollout counts, so a change sent to a hundred hosts one at a time is staged too. In shadow mode the ADF records what it would have done and carries nothing out. For a change that reaches a single system, the stage is an option its owner MAY use. CrowdStrike's outage of July 2024 and Cloudflare's of July 2019 both began with detection content sent everywhere in one step.
 9. **Corroboration for consequential actions.** By default, one reader, one log source or one alert is not enough for an action above the low band.
 10. **No coordination through a store an intruder can write.** The ADF's agents exchange findings and requests through the knowledge plane and nowhere else.
 
@@ -390,22 +396,28 @@ Roles are groupings of agents and skills by function. The specification does not
 
 ## 12. Installation and first run
 
-An ADF MUST install with one command and MUST be read-only after installation. The installer creates read credentials only. It writes the first list of signers, which holds the public key of the person installing. That person signs the list with the matching private key, which stays with them and never enters the ADF. The action catalog, the defaults and the properties arrive as proposals. None takes effect until a signer signs it, so the ADF can carry out no action before then.
+An ADF MUST install with one command and MUST be read-only until a signer puts a policy in force. The installer creates read credentials only. It writes the first list of signers, which holds the public key of the person installing. That person signs the list with the matching private key, which stays with them and never enters the ADF. The action catalog, the defaults and the properties arrive as proposals. None takes effect until a signer signs it, so the ADF can carry out no action before then.
 
-The first run builds the estate map, proposes properties for the owner to edit and sign, and starts shadow mode, which evaluates the proposed documents and carries nothing out. An organization gets a map and a list of the proposed properties its estate violates on the first day, before it has granted any authority.
+The installer MAY show the person installing the starting policy and take one confirmation for all of it. The confirmation signs exactly the documents shown, with that person's key. Before it asks, the installer MUST say which actions the ADF may then carry out without a person, the lease and rate limit of each, what each can destroy for good, and what stays in force if the ADF stops.
+
+The ADF acts under the policy once every document in it is signed and in force. If the person declines, a signature fails or the defaults ask for more signatures, a new installation changes nothing in the estate and an existing one keeps the policy it had. Whatever else the installer changes in the estate, such as placing a decoy, waits for the same moment.
+
+The first run builds the estate map and proposes properties for the owner to edit and sign. It MAY start shadow mode, which evaluates the proposed documents and carries nothing out. No period in shadow mode is required before a signed policy takes effect, and a rollout to several systems is still staged (section 10, rule 8). An organization that signs nothing yet gets a map and a list of the proposed properties its estate violates on the first day, before it has granted any authority.
 
 ## 13. Profiles
 
-An implementation declares the profile it meets. Each profile includes the ones before it. A profile says which functions the implementation has action types for (section 11) and what it carries out. The level of each action is the gate's decision in every profile.
+An implementation declares the profile it meets. Each profile includes the ones before it. A profile says which functions the implementation has working action types for (section 11). It gives no authority: signed policy and the gate decide what runs, and at which level, in every profile.
 
-| Profile | Functions it adds | What the ADF carries out |
+| Profile | Functions it adds | What the implementation can carry out |
 |---|---|---|
-| Map | Model, Detect | Nothing. Read-only |
+| Map | Model, Detect | Nothing that changes the estate |
 | Harden | Harden | Actions a person approved, at A1 |
 | Hold | Isolate | Also actions at A2 and A3, with leases and rate limits |
 | Respond | Evict, Restore | The same, for eviction and restoration |
 
-Deceive belongs to Later, L11, and an implementation that supports it says so beside its profile.
+An implementation MAY also support a function that a later profile adds before it meets the profiles in between, such as Isolate without Harden. It then names, beside the profile it declares, each action type it can carry out on a real estate, whether it can carry out an approved action, and which actions cannot be undone. An example is "Map, with address blocking on Linux". What it has only tested is named as such. Deceive belongs to Later, L11, and an implementation that supports it says so in the same way.
+
+An ADF is read-only when no action that changes the estate is enabled. An owner who wants a ceiling, such as nothing above A1, sets it with a lock (section 8.3).
 
 ## 14. Measures
 

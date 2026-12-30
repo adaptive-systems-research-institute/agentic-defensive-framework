@@ -2,6 +2,18 @@
 
 Changes to the specification, newest first. Documents written to a version carry it in their `spec` field, as `adf/0.1`.
 
+## 0.2.0, 30 December 2026
+
+Changes that building the first implementation called for. They shorten the way from installation to a working defender and leave the gate as it is. No document format changes, the vectors and known answers of 0.1.1 stand, and documents carry `adf/0.1`.
+
+- **Staging.** A change runs in shadow mode on a small scope first when its whole rollout would reach more than one system. For a single system the stage is the owner's option.
+- **Installation.** The installer may show the starting policy and take one confirmation that signs every document in it. It says first what the ADF may then do without a person and what that can destroy. Nothing in the estate changes until the whole policy is in force.
+- **First run.** Shadow mode is an option, and no period in it is required before a signed policy takes effect.
+- **Ending an action early.** A person may end one recorded action directly, through a channel no agent can use, with no decision by the gate and with the pause switch on. An undo that an agent asks for is still a request. The `undone` record already had the fields for both.
+- **Value exceptions.** A finding class that an action type lists in `no_value_for` covers everything the action destroys. Where it does not, the action type says what else the owner accepts losing. The gate's algorithm is unchanged.
+- **Profiles.** The four profiles and their order stand. A profile says what an implementation can do and gives no authority. An implementation may also support a function from a later profile, and names the action types beside the profile it declares.
+- **Decoys.** A decoy that the installer places under the owner's confirmation needs no request and no lease.
+
 ## 0.1.1, 14 December 2026
 
 Clarifications to 0.1.0. No document format changes, and the vectors and known answers of 0.1.0 stand as published. Documents carry `adf/0.1`.
