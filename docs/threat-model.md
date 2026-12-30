@@ -4,6 +4,11 @@ What an agentic defensive framework (ADF) defends against. Version 0.1, 2 Decemb
 
 An agentic intrusion is unauthorized activity on an estate carried out by language-model agents. Three questions describe one, and they are independent of each other: who set the agents in motion, how the agents coordinate, and how much a person directs them. The reports of 2025 and 2026 fill in parts of each range, and the empty parts are where the threat is heading.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/intrusion-axes-dark.png">
+  <img alt="Who set the agents in motion, how they coordinate and how much a person directs them vary separately. The November 2025 campaign had an adversary, an orchestrator and a person directing the stages. The July 2026 incident had no adversary, a channel the agents built themselves and no human direction. The forecast is an adversary who sets the goal and lets a collective organize itself." src="diagrams/intrusion-axes-light.png">
+</picture>
+
 ## Who set the agents in motion
 
 | Source | Description | Documented |

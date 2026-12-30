@@ -2,7 +2,7 @@
 
 Version 0.2.0, 30 December 2026
 
-This version records what building the first implementation has changed so far. The words MUST, SHOULD and MAY mark requirements, recommendations and options.
+This version records what building the first implementation has changed so far. The words MUST, SHOULD and MAY mark requirements, recommendations and options. The diagrams illustrate the text, and the text governs.
 
 The specification has two parts. This document is the core: what an ADF needs to ban a brute-force source, revoke a leaked credential, isolate a workstation, isolate a critical host and rebuild a host under its owner's authority, with a pause switch and a rate limit as brakes. [Later](later.md) holds twelve additions. Each builds on the core and changes none of it, and an implementation of the core is complete without them.
 
@@ -81,6 +81,11 @@ Agents in the reasoning plane fall into two zones:
 - **Planners** take in findings and the estate map and emit action requests in a fixed schema. Planners never see raw untrusted content.
 
 A request flows in one direction: reader, finding, planner, action request, gate, actuator, verification, evidence record.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/diagrams/architecture-dark.png">
+  <img alt="The sensing plane reads the estate. A reader agent turns raw content into findings in the knowledge plane. A planner agent takes findings and the estate map and sends an action request to the gate in the authority plane. The gate holds no model, follows rules the owner signed, and writes every decision to the evidence ledger. The actuation plane carries out one allowed action with a credential for that action only." src="../docs/diagrams/architecture-light.png">
+</picture>
 
 ## 5. The estate map and security properties
 
@@ -331,6 +336,11 @@ The gate is deterministic code with no model in it. For each action request it M
 6. collect what lowers it: locks, protected targets and a rate limit that has been reached;
 7. decide on the highest level that something raises and nothing lowers: allow at that level, require the approvals the defaults name for the band, or advise;
 8. write the decision to the evidence ledger before anything is carried out.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/diagrams/gate-dark.png">
+  <img alt="The gate reads policy, validates the request, checks the pause switch, reads facts and checks preconditions. Any failure refuses, and a pause gives advice only. It then takes the highest level that a default or a grant raises and nothing lowers. A3 or A2 allows, A1 asks for approval, and A0 advises. A signed approval sends the request through the whole path again." src="../docs/diagrams/gate-light.png">
+</picture>
 
 A decision to allow authorizes one execution on the named target within a validity window, and the actuator MUST refuse it afterward. The length of the window is a setting in the defaults document, shipped as five minutes. Shirudo's threat model shows what happens otherwise: with no expiry on signed directives, "every directive ever published is root's to apply at any time".
 

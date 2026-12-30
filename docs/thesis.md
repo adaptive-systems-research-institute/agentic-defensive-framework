@@ -8,6 +8,11 @@ Agentic offensive frameworks (AOFs) give attackers mass and tempo: many agents w
 
 The defender is therefore the side that cannot win a symmetric fight. Asymmetric warfare is the method of that side. The defender holds advantages the attacker cannot copy, all of which come from defending home ground, and an agentic defensive framework (ADF) is the system that puts them to work.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/thesis-dark.png">
+  <img alt="An attack framework brings many agents that act in bursts of seconds. A defender who automates everything breaks its own services. A defender who keeps a person in every decision loses to the head start. A defender who decides in advance acts at once where a wrong action costs little and leaves the rest to a person. That answer rests on six advantages of defending home ground." src="diagrams/thesis-light.png">
+</picture>
+
 ## 1. The familiar asymmetry
 
 Security writing has long described the defender's position this way: defenders have to keep everything secured, all the time, and attackers need one vulnerability, once. That is the defender's dilemma, and it has well-known answers.
@@ -88,6 +93,11 @@ Two of these papers also show an injected instruction making the attacker's agen
 An attack is a search. It ends when one path reaches one goal, and the goal is easy to check: a shell, a credential, a file. Agents do well at tasks like that, which is one reason offense got its frameworks first.
 
 Defense is the keeping of properties: statements that have to stay true across a whole estate. Nothing announces success. An ADF closes that gap by converting each property into tasks with a finish that can be checked, and by carrying out the tasks under authority granted in advance. [The specification](../spec/core.md) gives the definition and the requirements.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/property-loop-dark.png">
+  <img alt="An attack is a search that ends when one path reaches one goal. Defense keeps properties true and never ends. An ADF checks each property. When the check passes, it is checked again at its interval. When it is violated or unverified, it produces a finding and a task that finishes when the same check passes." src="diagrams/property-loop-light.png">
+</picture>
 
 The category has started to exist. During 2026 at least five open-source projects shipped defensive agents with limits on their authority enforced in code: AiSOC, kodeblue, Vigil, Wazuh-Autopilot and aegis. Each uses its own scheme, most cover detection and response only, and none has published a test against an AOF. "Agentic defensive framework" names what they are building, and the specification proposes a format they could share.
 

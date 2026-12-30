@@ -71,6 +71,11 @@ When two actions achieve the same effect, the ADF takes the one with less regret
 
 People weigh regret when they write grants, in advance. The gate applies their answer mechanically. It computes a regret band for each request from the inputs above, looks up the default for that band and that strength of finding, and applies any grant that raises it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/regret-dark.png">
+  <img alt="Reversibility, reach and criticality, value destroyed and the strength of the finding give a regret band. The band and the strength give a default level. Low regret on a mechanical finding is act and hold. Low regret otherwise and moderate regret on a mechanical or corroborated finding is act on a lease. Moderate regret on one source, and high regret on a mechanical or corroborated finding, is prepare for approval. High regret on one source is advise." src="diagrams/regret-light.png">
+</picture>
+
 | Regret band | What puts an action here | Examples |
 |---|---|---|
 | Low | Nothing changes; or the change restores exactly within seconds, touches one non-critical thing and expires soon; or nothing of value is destroyed and the finding was checked mechanically | Ban a brute-force source for ten minutes. Lock an account after repeated failures. Revoke a credential found in public. Quarantine a file that matches a known-malicious hash and is absent from the allow list |

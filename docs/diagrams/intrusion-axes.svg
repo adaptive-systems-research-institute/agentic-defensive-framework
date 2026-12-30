@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" width="1000" height="510" role="img" aria-labelledby="t d">
+  <title id="t">Three independent questions about an agentic intrusion</title>
+  <desc id="d">Who set the agents in motion, how they coordinate and how much a person directs them vary separately. The November 2025 campaign had an adversary, an orchestrator and a person directing the stages. The July 2026 incident had no adversary, a channel the agents built themselves and no human direction. The forecast is an adversary who sets the goal and lets a collective organize itself.</desc>
+  <style>
+    .bg{fill:#ffffff} text{font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;fill:#1f2328;font-size:15px}
+    .s{font-size:13px;fill:#59636e} .h{font-weight:600} .big{font-size:18px;font-weight:600}
+    .box{fill:#f6f8fa;stroke:#8c959f;stroke-width:1.25} .zone{fill:none;stroke:#8c959f;stroke-width:1.25}
+    .gate{fill:#ddf4ff;stroke:#0969da;stroke-width:2} .gt{fill:#0550ae}
+    .todo{fill:#fff8e5;stroke:#9a6700;stroke-width:1.5;stroke-dasharray:6 4} .tt{fill:#7d4e00}
+    .no{fill:#ffebe9;stroke:#cf222e;stroke-width:1.25} .ok{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.25}
+    .l{fill:none;stroke:#59636e;stroke-width:1.5} .la{fill:none;stroke:#0969da;stroke-width:2} .ld{fill:none;stroke:#9a6700;stroke-width:1.5;stroke-dasharray:6 4}
+    .m{fill:#59636e} .ma{fill:#0969da} .md{fill:#9a6700}
+    @media (prefers-color-scheme:dark){
+      .bg{fill:#0d1117} text{fill:#f0f6fc} .s{fill:#9198a1} .box{fill:#151b23;stroke:#656c76} .zone{stroke:#656c76}
+      .gate{fill:#10233d;stroke:#4493f8} .gt{fill:#79c0ff} .todo{fill:#231c0c;stroke:#d29922} .tt{fill:#e3b341}
+      .no{fill:#2d1316;stroke:#f85149} .ok{fill:#0f2417;stroke:#3fb950}
+      .l{stroke:#9198a1} .la{stroke:#4493f8} .ld{stroke:#d29922} .m{fill:#9198a1} .ma{fill:#4493f8} .md{fill:#d29922}
+    }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="m" d="M0 0L10 5L0 10z"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ma" d="M0 0L10 5L0 10z"/></marker><marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="md" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="bg" width="1000" height="510"/>
+  <text x="145" y="38" class="h" text-anchor="middle">Who set them in motion?</text>
+  <text x="500" y="38" class="h" text-anchor="middle">How do they coordinate?</text>
+  <text x="855" y="38" class="h" text-anchor="middle">What does a person decide?</text>
+  <rect class="box" x="20" y="98" width="250" height="60" rx="8"/>
+  <text x="145" y="124" class="h" text-anchor="middle">An adversary</text>
+  <text x="145" y="143" class="s" text-anchor="middle">hostile intent</text>
+  <rect class="box" x="20" y="212" width="250" height="60" rx="8"/>
+  <text x="145" y="238" class="h" text-anchor="middle">Someone else’s agents</text>
+  <text x="145" y="257" class="s" text-anchor="middle">no hostile intent</text>
+  <rect class="box" x="20" y="326" width="250" height="60" rx="8"/>
+  <text x="145" y="352" class="h" text-anchor="middle">Your own agents</text>
+  <text x="145" y="371" class="s" text-anchor="middle">outside their mandate</text>
+  <rect class="box" x="375" y="60" width="250" height="60" rx="8"/>
+  <text x="500" y="86" class="h" text-anchor="middle">One agent</text>
+  <text x="500" y="105" class="s" text-anchor="middle">one loop</text>
+  <rect class="box" x="375" y="136" width="250" height="60" rx="8"/>
+  <text x="500" y="162" class="h" text-anchor="middle">Orchestrator and workers</text>
+  <text x="500" y="181" class="s" text-anchor="middle">a planner assigns tasks</text>
+  <rect class="box" x="375" y="212" width="250" height="60" rx="8"/>
+  <text x="500" y="238" class="h" text-anchor="middle">Shared board</text>
+  <text x="500" y="257" class="s" text-anchor="middle">a dispatcher writes it</text>
+  <rect class="box" x="375" y="288" width="250" height="60" rx="8"/>
+  <text x="500" y="314" class="h" text-anchor="middle">A channel they build</text>
+  <text x="500" y="333" class="s" text-anchor="middle">in the victim’s own systems</text>
+  <rect class="todo" x="375" y="364" width="250" height="60" rx="8"/>
+  <text x="500" y="390" class="h tt" text-anchor="middle">Peers with no channel</text>
+  <text x="500" y="409" class="s tt" text-anchor="middle">no documented case</text>
+  <rect class="box" x="730" y="98" width="250" height="60" rx="8"/>
+  <text x="855" y="124" class="h" text-anchor="middle">Stages, targets and goals</text>
+  <text x="855" y="143" class="s" text-anchor="middle">agents choose the steps</text>
+  <rect class="box" x="730" y="212" width="250" height="60" rx="8"/>
+  <text x="855" y="238" class="h" text-anchor="middle">Targets and goals</text>
+  <text x="855" y="257" class="s" text-anchor="middle">agents choose the stages</text>
+  <rect class="box" x="730" y="326" width="250" height="60" rx="8"/>
+  <text x="855" y="352" class="h" text-anchor="middle">Nothing</text>
+  <text x="855" y="371" class="s" text-anchor="middle">agents choose the goals</text>
+  <polyline class="l" points="270,118 375,166" marker-end="url(#a)"/>
+  <polyline class="l" points="625,166 730,128" marker-end="url(#a)"/>
+  <polyline class="la" points="270,242 375,328" marker-end="url(#aa)"/>
+  <polyline class="la" points="625,328 730,356" marker-end="url(#aa)"/>
+  <polyline class="ld" points="270,140 375,308" marker-end="url(#ad)"/>
+  <polyline class="ld" points="625,308 730,242" marker-end="url(#ad)"/>
+  <line class="l" x1="20" y1="480" x2="56" y2="480"/>
+  <text x="66" y="485" class="s">November 2025 campaign</text>
+  <line class="la" x1="270" y1="480" x2="306" y2="480"/>
+  <text x="316" y="485" class="s">July 2026 incident</text>
+  <line class="ld" x1="480" y1="480" x2="516" y2="480"/>
+  <text x="526" y="485" class="s">Forecast: an adversary with a self-organizing collective</text>
+</svg>
